@@ -1,11 +1,12 @@
-GENGAR PEEK v1.2.0 - LAUNCHER ROXO PARA STIVENLVDK v3.9
+GENGAR PEEK v1.3.0 - LAUNCHER ROXO PARA STIVENLVDK v3.9
 ============================================================
 
 O que e: o launcher do StivenLVDK com visual roxo personalizado (tema
-Gengar), mascote Haunter e musica de abertura.
+Gengar), mascote Haunter e musica de abertura com controles de volume e
+play/stop.
 Faz tudo o que o launcher original faz: Jogar, Graficos Avancados, Saves,
 Correcoes, Orientacoes, Sobre, Restaurar padrao, deteccao de placa e avisos.
-A v1.2.0 traz melhorias inspiradas no launcher do larp-more-better v0.6.3.
+A v1.2.0 trouxe melhorias inspiradas no launcher do larp-more-better v0.6.3.
 
 COMO INSTALAR
   1. Tenha o StivenLVDK v3.9 extraido numa pasta (o pacote base esta em
@@ -28,6 +29,13 @@ ARQUIVOS DESTE ZIP
   LEIA-GENGAR-PEEK.txt            este arquivo
   LICENSE.txt                     GPL-3.0
 
+NOVIDADES DA v1.3.0
+  - Controles de musica no trilho lateral, no quadro "Musica do launcher":
+    botao "Parar"/"Tocar" (pausa e retoma na hora) e botao de volume
+    "Vol XX%" que cicla 10% -> 25% -> 50% -> 75% -> 100% -> Mudo.
+  - O volume escolhido fica salvo em bin\launcher.json (music_volume) e
+    volta na proxima abertura; na primeira vez o padrao e 10%.
+
 NOVIDADES DA v1.2.0
   - Busca nos Graficos Avancados: caixa de busca (Ctrl+F; Esc limpa) que
     procura em todas as categorias por nome, chave, descricao ou valor,
@@ -47,8 +55,10 @@ NOVIDADES DA v1.2.0
     aviso na barra de status e erro fatal mostra mensagem amigavel.
 
 MUSICA
-  A faixa genkar.mp3 comeca quando o menu abre, em loop, com volume em 10%.
-  Se o arquivo nao existir, o launcher abre normalmente, sem som.
+  A faixa genkar.mp3 comeca quando o menu abre, em loop, no volume salvo
+  (10% na primeira vez). Os botoes "Parar"/"Tocar" e "Vol XX%" no trilho
+  lateral controlam a musica. Se o arquivo nao existir, o launcher abre
+  normalmente, sem som.
 
 REQUISITOS
   Windows 10 ou 11 com PowerShell 5.1 (o que ja vem no Windows) e o pacote

@@ -3,10 +3,10 @@
 </p>
 
 <h1 align="center">Gengar Peek</h1>
-<p align="center">Launcher roxo personalizado para o pacote <b>StivenLVDK v3.9</b>, com mascote Haunter, música de abertura e melhorias inspiradas no launcher do larp-more-better.</p>
+<p align="center">Launcher roxo personalizado para o pacote <b>StivenLVDK v3.9</b>, com mascote Haunter, música de abertura com controles de volume e play/stop e melhorias inspiradas no launcher do larp-more-better.</p>
 
 <p align="center">
-  <a href="https://github.com/luiguidacruzrocha7-hue/gengar-peek/releases/latest"><img alt="Download" src="https://img.shields.io/badge/download-v1.2.0-A855F7?style=for-the-badge&logo=github"></a>
+  <a href="https://github.com/luiguidacruzrocha7-hue/gengar-peek/releases/latest"><img alt="Download" src="https://img.shields.io/badge/download-v1.3.0-A855F7?style=for-the-badge&logo=github"></a>
   <img alt="GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-D8B4FE?style=for-the-badge">
   <img alt="Windows" src="https://img.shields.io/badge/Windows-10%20%2F%2011-2E2342?style=for-the-badge&logo=windows">
 </p>
@@ -15,13 +15,13 @@
 
 ## Baixar
 
-- **Pacote pronto (overlay):** [Gengar-Peek-v1.2.0.zip](https://github.com/luiguidacruzrocha7-hue/gengar-peek/releases/latest) — é só extrair dentro da pasta do StivenLVDK.
+- **Pacote pronto (overlay):** [Gengar-Peek-v1.3.0.zip](https://github.com/luiguidacruzrocha7-hue/gengar-peek/releases/latest) — é só extrair dentro da pasta do StivenLVDK.
 - **Código-fonte:** botão **Code → Download ZIP** ou `git clone https://github.com/luiguidacruzrocha7-hue/gengar-peek.git`.
 
 ## Como instalar
 
 1. Tenha o **StivenLVDK v3.9** extraído em uma pasta. Se ainda não tem, baixe o pacote base em [github.com/Stiven0101/StivenLVDK/releases/latest](https://github.com/Stiven0101/StivenLVDK/releases/latest) e extraia tudo.
-2. Baixe `Gengar-Peek-v1.2.0.zip` na página de [Releases](https://github.com/luiguidacruzrocha7-hue/gengar-peek/releases/latest).
+2. Baixe `Gengar-Peek-v1.3.0.zip` na página de [Releases](https://github.com/luiguidacruzrocha7-hue/gengar-peek/releases/latest).
 3. Extraia o conteúdo do zip **dentro da pasta do StivenLVDK** (onde fica o `StivenLVDK Launcher.exe`), mandando substituir os arquivos quando perguntar. Os arquivos novos são:
    - `Gengar Peek.exe`
    - `bin\gengar-peek.ps1`
@@ -46,7 +46,13 @@ Tudo o que o launcher original do StivenLVDK v3.9 faz, com outro visual:
 - **Correções realizadas**, **Orientações**, **Sobre e créditos** e **Apoie meu projeto** (quando `bin\assets\pix.png` existe).
 - **Restaurar padrão** e **Abrir pasta** na barra inferior, e a checagem de nova versão do pacote base no GitHub.
 - **Pasta do jogo:** escolhida na primeira execução e trocável depois pelo botão **Trocar pasta**.
-- **Música de abertura:** a faixa `bin\assets\genkar.mp3` começa a tocar assim que o menu abre, em loop, com o volume em **10%** (volume fixo, definido no script). Fecha junto com a janela. Se o arquivo não existir, o launcher abre em silêncio.
+- **Música de abertura com controles:** a faixa `bin\assets\genkar.mp3` começa a tocar assim que o menu abre, em loop, com o volume padrão em **10%**. No trilho lateral, o quadro **Música do launcher** tem os botões **Parar / Tocar** e **Vol 10%** (cicla 10% → 25% → 50% → 75% → 100% → Mudo). O volume escolhido fica salvo em `bin\launcher.json` e volta na próxima abertura. Fecha junto com a janela; sem o arquivo, o launcher abre em silêncio.
+
+### Novidades da v1.3.0 (controles de música)
+
+- **Parar / Tocar:** botão no trilho lateral que pausa e retoma a música na hora, com o ícone alternando entre ■ e ▶ e a dica do botão mudando junto.
+- **Volume:** botão que cicla 10% → 25% → 50% → 75% → 100% → Mudo (mostra `Mudo` em 0%); o valor fica guardado em `bin\launcher.json` (`music_volume`) sem mexer nas outras escolhas.
+- **Estado inicial:** continua tocando em loop ao abrir, no volume salvo (10% na primeira vez) e com o botão mostrando **■ Parar**.
 
 ### Novidades da v1.2.0 (inspiradas no launcher do larp-more-better v0.6.3)
 
@@ -84,13 +90,14 @@ Tudo o que o launcher original do StivenLVDK v3.9 faz, com outro visual:
 
 ```
 Gengar Peek.exe                 atalho nativo que abre o launcher
-bin/gengar-peek.ps1             launcher WPF (tema roxo, mascote Haunter, música em loop a 10%)
+bin/gengar-peek.ps1             launcher WPF (tema roxo, mascote Haunter, música com parar/tocar e volume)
 bin/assets/haunter-logo.png     arte do Haunter (512 px)
 bin/assets/haunter-icon.ico     ícone do executável (16 a 256 px)
 bin/assets/genkar.mp3           música de abertura (toca em loop, volume 10%)
 bin/assets/gengar-peek-exe.cs   fonte do atalho nativo
 tools/build-gengar-peek.ps1     gerador do script e das artes a partir do launcher base
 tools/gengar-v12.pairs.txt      pares de texto que o gerador aplica para as melhorias da v1.2.0
+tools/gengar-v13.pairs.txt      pares de texto que o gerador aplica para os controles de música da v1.3.0
 docs/                           capturas de tela e arte
 LEIA-GENGAR-PEEK.txt            instruções curtas que vão no zip
 LICENSE.txt                     GPL-3.0
@@ -110,7 +117,7 @@ O script `bin\gengar-peek.ps1` é derivado de `bin\launcher.ps1` do StivenLVDK v
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\build-gengar-peek.ps1 -Root "C:\caminho\para\stiven"
 ```
 
-O script gera `bin\gengar-peek.ps1`, `bin\assets\haunter-logo.png` e `bin\assets\haunter-icon.ico` idênticos aos publicados aqui. O `bin\assets\genkar.mp3` não é gerado pela ferramenta: é um arquivo de áudio separado que acompanha o release (basta copiá-lo para `bin\assets\`). As melhorias da v1.2.0 são aplicadas pelo mesmo gerador a partir de `tools\gengar-v12.pairs.txt` (o gerador falha se alguma âncora não bater exatamente uma vez).
+O script gera `bin\gengar-peek.ps1`, `bin\assets\haunter-logo.png` e `bin\assets\haunter-icon.ico` idênticos aos publicados aqui. O `bin\assets\genkar.mp3` não é gerado pela ferramenta: é um arquivo de áudio separado que acompanha o release (basta copiá-lo para `bin\assets\`). As melhorias da v1.2.0 e os controles de música da v1.3.0 são aplicados pelo mesmo gerador a partir de `tools\gengar-v12.pairs.txt` e `tools\gengar-v13.pairs.txt`, nesta ordem (o gerador falha se alguma âncora não bater exatamente uma vez).
 
 ## Créditos
 
