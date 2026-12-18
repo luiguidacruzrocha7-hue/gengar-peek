@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="docs/gengar-logo.png" width="150" alt="Gengar Peek">
+  <img src="docs/haunter-logo.png" width="150" alt="Gengar Peek">
 </p>
 
 <h1 align="center">Gengar Peek</h1>
-<p align="center">Launcher roxo personalizado para o pacote <b>StivenLVDK v3.9</b>.</p>
+<p align="center">Launcher roxo personalizado para o pacote <b>StivenLVDK v3.9</b>, com mascote Haunter e música de abertura.</p>
 
 <p align="center">
-  <a href="https://github.com/luiguidacruzrocha7-hue/gengar-peek/releases/latest"><img alt="Download" src="https://img.shields.io/badge/download-v1.0.0-A855F7?style=for-the-badge&logo=github"></a>
+  <a href="https://github.com/luiguidacruzrocha7-hue/gengar-peek/releases/latest"><img alt="Download" src="https://img.shields.io/badge/download-v1.1.0-A855F7?style=for-the-badge&logo=github"></a>
   <img alt="GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-D8B4FE?style=for-the-badge">
   <img alt="Windows" src="https://img.shields.io/badge/Windows-10%20%2F%2011-2E2342?style=for-the-badge&logo=windows">
 </p>
@@ -15,18 +15,19 @@
 
 ## Baixar
 
-- **Pacote pronto (overlay):** [Gengar-Peek-v1.0.0.zip](https://github.com/luiguidacruzrocha7-hue/gengar-peek/releases/latest) — é só extrair dentro da pasta do StivenLVDK.
+- **Pacote pronto (overlay):** [Gengar-Peek-v1.1.0.zip](https://github.com/luiguidacruzrocha7-hue/gengar-peek/releases/latest) — é só extrair dentro da pasta do StivenLVDK.
 - **Código-fonte:** botão **Code → Download ZIP** ou `git clone https://github.com/luiguidacruzrocha7-hue/gengar-peek.git`.
 
 ## Como instalar
 
 1. Tenha o **StivenLVDK v3.9** extraído em uma pasta. Se ainda não tem, baixe o pacote base em [github.com/Stiven0101/StivenLVDK/releases/latest](https://github.com/Stiven0101/StivenLVDK/releases/latest) e extraia tudo.
-2. Baixe `Gengar-Peek-v1.0.0.zip` na página de [Releases](https://github.com/luiguidacruzrocha7-hue/gengar-peek/releases/latest).
+2. Baixe `Gengar-Peek-v1.1.0.zip` na página de [Releases](https://github.com/luiguidacruzrocha7-hue/gengar-peek/releases/latest).
 3. Extraia o conteúdo do zip **dentro da pasta do StivenLVDK** (onde fica o `StivenLVDK Launcher.exe`), mandando substituir os arquivos quando perguntar. Os arquivos novos são:
    - `Gengar Peek.exe`
    - `bin\gengar-peek.ps1`
-   - `bin\assets\gengar-logo.png`
-   - `bin\assets\gengar-icon.ico`
+   - `bin\assets\haunter-logo.png`
+   - `bin\assets\haunter-icon.ico`
+   - `bin\assets\genkar.mp3`
    - `bin\assets\gengar-peek-exe.cs`
 4. Abra **`Gengar Peek.exe`**. Pronto.
 
@@ -45,6 +46,7 @@ Tudo o que o launcher original do StivenLVDK v3.9 faz, com outro visual:
 - **Correções realizadas**, **Orientações**, **Sobre e créditos** e **Apoie meu projeto** (quando `bin\assets\pix.png` existe).
 - **Restaurar padrão** e **Abrir pasta** na barra inferior, e a checagem de nova versão do pacote base no GitHub.
 - **Pasta do jogo:** escolhida na primeira execução e trocável depois pelo botão **Trocar pasta**.
+- **Música de abertura:** a faixa `bin\assets\genkar.mp3` começa a tocar assim que o menu abre, em loop, com o volume em **10%** (volume fixo, definido no script). Fecha junto com a janela. Se o arquivo não existir, o launcher abre em silêncio.
 
 ### Paleta roxa personalizada
 
@@ -61,7 +63,7 @@ Tudo o que o launcher original do StivenLVDK v3.9 faz, com outro visual:
 
 ### Identidade
 
-- Arte do Gengar em vetor (gerada por `tools/build-gengar-peek.ps1`) no trilho lateral, na tela de boas-vindas e no ícone do `.exe` (16 a 256 px).
+- Mascote **Haunter** roxo em vetor (gerado por `tools/build-gengar-peek.ps1`) no trilho lateral, na tela de boas-vindas e no ícone do `.exe` (16 a 256 px).
 - Wordmark **Gengar Peek** no trilho lateral e "Bem-vindo ao Gengar Peek" na primeira execução.
 - Título da janela, diálogos, abas e créditos com o nome novo. Os links para o repositório base `Stiven0101/StivenLVDK` e o convite do Discord continuam os originais.
 
@@ -71,9 +73,10 @@ Tudo o que o launcher original do StivenLVDK v3.9 faz, com outro visual:
 
 ```
 Gengar Peek.exe                 atalho nativo que abre o launcher
-bin/gengar-peek.ps1             launcher WPF (tema roxo)
-bin/assets/gengar-logo.png      arte do Gengar (512 px)
-bin/assets/gengar-icon.ico      ícone do executável (16 a 256 px)
+bin/gengar-peek.ps1             launcher WPF (tema roxo, mascote Haunter, música em loop a 10%)
+bin/assets/haunter-logo.png     arte do Haunter (512 px)
+bin/assets/haunter-icon.ico     ícone do executável (16 a 256 px)
+bin/assets/genkar.mp3           música de abertura (toca em loop, volume 10%)
 bin/assets/gengar-peek-exe.cs   fonte do atalho nativo
 tools/build-gengar-peek.ps1     gerador do script e das artes a partir do launcher base
 docs/                           capturas de tela e arte
@@ -83,10 +86,10 @@ LICENSE.txt                     GPL-3.0
 
 ## Compilar
 
-O executável é um stub WinForms de 46 KB. Para recompilar (com o `csc.exe` do .NET Framework, já presente no Windows 10/11):
+O executável é um stub WinForms de ~58 KB. Para recompilar (com o `csc.exe` do .NET Framework, já presente no Windows 10/11):
 
 ```bat
-csc /target:winexe /win32icon:bin\assets\gengar-icon.ico /out:"Gengar Peek.exe" bin\assets\gengar-peek-exe.cs
+csc /target:winexe /win32icon:bin\assets\haunter-icon.ico /out:"Gengar Peek.exe" bin\assets\gengar-peek-exe.cs
 ```
 
 O script `bin\gengar-peek.ps1` é derivado de `bin\launcher.ps1` do StivenLVDK v3.9. Para regerar a partir de uma instalação local do pacote base:
@@ -95,7 +98,7 @@ O script `bin\gengar-peek.ps1` é derivado de `bin\launcher.ps1` do StivenLVDK v
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\build-gengar-peek.ps1 -Root "C:\caminho\para\stiven"
 ```
 
-(É necessário ter o `bin\launcher.ps1` original na pasta; os arquivos do tema novo são gravados por cima dos desta pasta de trabalho.)
+O script gera `bin\gengar-peek.ps1`, `bin\assets\haunter-logo.png` e `bin\assets\haunter-icon.ico` idênticos aos publicados aqui. O `bin\assets\genkar.mp3` não é gerado pela ferramenta: é um arquivo de áudio separado que acompanha o release (basta copiá-lo para `bin\assets\`).
 
 ## Créditos
 
@@ -104,6 +107,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\build-gengar-peek.ps1 
 - **larp-amd**, por iceboerg00: [github.com/iceboerg00/larp-amd](https://github.com/iceboerg00/larp-amd).
 - **VODKA**, por skuza (núcleo NVIDIA): [github.com/skuza-oss/vodka](https://github.com/skuza-oss/vodka).
 - Correção de luz e sombras para GTX série 16: EkaL (KittyX FPS). MFG Super Motion: sdli1995. NVIDIA Streamline/DLSS, Intel XeSS, AMD FSR.
+- **Música de abertura:** faixa `GENKAR` (`bin\assets\genkar.mp3`), adicionada a pedido do autor do tema; os direitos são dos respectivos donos.
 
 Este repositório contém **apenas o tema alternativo do launcher** — nenhum binário de jogo, shader ou núcleo de geração de quadros é redistribuído aqui; esses arquivos continuam vindo do pacote base do StivenLVDK.
 

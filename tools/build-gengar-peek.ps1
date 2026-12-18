@@ -1,4 +1,4 @@
-﻿# Builds the Gengar Peek launcher script + purple Gengar art assets from a local StivenLVDK v3.9 install.
+﻿# Builds the Gengar Peek launcher script + purple Haunter art assets from a local StivenLVDK v3.9 install.
 # Usage: powershell -NoProfile -ExecutionPolicy Bypass -File tools\build-gengar-peek.ps1 -Root "C:\path\to\stiven"
 param([Parameter(Mandatory = $true)][string]$Root)
 $ErrorActionPreference = 'Stop'
@@ -17,8 +17,8 @@ $edits = @(
   @('Launcher próprio do StivenLVDK, em preto e rosa, com a escolha da pasta do jogo.', 'Launcher Gengar Peek, em roxo personalizado, com a escolha da pasta do jogo.'),
   @('visual preto e rosa da versão NVIDIA', 'visual roxo da versão NVIDIA'),
   @('<Run Text="Bem-vindo ao " Foreground="#F2F2F5"/><Run Text="Stiven" Foreground="#F2F2F5"/><Run Text="LVDK" Foreground="#FF2E88"/>', '<Run Text="Bem-vindo ao " Foreground="#F2F2F5"/><Run Text="Gengar" Foreground="#F2F2F5"/><Run Text=" Peek" Foreground="#FF2E88"/>'),
-  @("Join-Path `$bin 'assets\logo.png'", "Join-Path `$bin 'assets\gengar-logo.png'"),
-  @("Join-Path `$bin 'assets\icon.ico'", "Join-Path `$bin 'assets\gengar-icon.ico'"),
+  @("Join-Path `$bin 'assets\logo.png'", "Join-Path `$bin 'assets\haunter-logo.png'"),
+  @("Join-Path `$bin 'assets\icon.ico'", "Join-Path `$bin 'assets\haunter-icon.ico'"),
   @('Title="StivenLVDK"', 'Title="Gengar Peek"'),
   @('<TextBlock Text="NVIDIA RTX · AMD em teste" Foreground="{StaticResource Subtle}" FontSize="11.5" Margin="1,2,0,0"/>', ('<TextBlock FontSize="22" FontWeight="Black" Margin="1,-2,0,2"><Run Text="Gengar" Foreground="#F2F2F5"/><Run Text=" Peek" Foreground="#A855F7"/></TextBlock>' + "`n          " + '<TextBlock Text="NVIDIA RTX · AMD em teste" Foreground="{StaticResource Subtle}" FontSize="11.5" Margin="1,0,0,0"/>'))
 )
@@ -73,13 +73,38 @@ $pal = [ordered]@{
 }
 foreach ($k in $pal.Keys) { $t = $t.Replace($k, $pal[$k]) }
 
+# 5) musica de abertura (bin\assets\genkar.mp3): toca quando o menu abre, em loop, volume 10%
+$loadLine = '$win = [Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader $xaml))'
+$musicBlock = @'
+$win = [Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader $xaml))
+# Musica de abertura: bin\assets\genkar.mp3 em loop, volume em 10%, pelo MediaPlayer do Windows (WinRT).
+$music = $null
+$musicFile = Join-Path $bin 'assets\genkar.mp3'
+if ((Test-Path $musicFile) -and -not $env:STIVENLARP_LAUNCHER_SNAPSHOT) {
+    try {
+        [void][Windows.Media.Playback.MediaPlayer, Windows.Media.Playback, ContentType = WindowsRuntime]
+        [void][Windows.Media.Core.MediaSource, Windows.Media.Core, ContentType = WindowsRuntime]
+        $music = New-Object Windows.Media.Playback.MediaPlayer
+        $music.Volume = 0.10
+        $music.IsLoopingEnabled = $true
+        $music.AutoPlay = $true
+        $music.Source = [Windows.Media.Core.MediaSource]::CreateFromUri([Uri]$musicFile)
+        $win.Add_Closed({ if ($music) { try { $music.Pause(); $music.Dispose() } catch {} } })
+    } catch { $music = $null }
+}
+$ui = @{}
+'@
+$musicBlock = $musicBlock.Replace("`r`n", "`n")
+$t = $t.Replace($loadLine + "`n" + '$ui = @{}', $musicBlock)
+if (-not $t.Contains('$music = New-Object Windows.Media.Playback.MediaPlayer')) { throw 'music block was not inserted' }
+
 [IO.File]::WriteAllText($dst, $t, (New-Object System.Text.UTF8Encoding($true)))
 Write-Host "wrote $dst ($($t.Length) chars)"
 
-# ---------------------------------------------------------------- Gengar art
+# ---------------------------------------------------------------- Haunter art
 Add-Type -AssemblyName System.Drawing
 
-function New-GengarBitmap([int]$size) {
+function New-HaunterBitmap([int]$size) {
   $bmp = New-Object System.Drawing.Bitmap($size, $size, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
   $g = [System.Drawing.Graphics]::FromImage($bmp)
   $g.SmoothingMode = 'AntiAlias'
@@ -91,114 +116,151 @@ function New-GengarBitmap([int]$size) {
 
   # ambient glow
   $glowPath = New-Object System.Drawing.Drawing2D.GraphicsPath
-  $glowPath.AddEllipse(26, 20, 460, 470)
+  $glowPath.AddEllipse(20, 14, 472, 484)
   $glow = New-Object System.Drawing.Drawing2D.PathGradientBrush($glowPath)
-  $glow.CenterColor = [System.Drawing.Color]::FromArgb(90, 168, 85, 247)
-  $glow.SurroundColors = @([System.Drawing.Color]::FromArgb(0, 88, 28, 135))
+  $glow.CenterColor = [System.Drawing.Color]::FromArgb(95, 168, 85, 247)
+  $glow.SurroundColors = @([System.Drawing.Color]::FromArgb(0, 76, 29, 149))
   $g.FillPath($glow, $glowPath)
 
-  $p1 = New-Object System.Drawing.PointF(256, 40)
-  $p2 = New-Object System.Drawing.PointF(256, 470)
+  $p1 = New-Object System.Drawing.PointF(256, 30)
+  $p2 = New-Object System.Drawing.PointF(256, 480)
   $grad = New-Object System.Drawing.Drawing2D.LinearGradientBrush($p1, $p2,
-      [System.Drawing.Color]::FromArgb(255, 176, 122, 255),
-      [System.Drawing.Color]::FromArgb(255, 76, 29, 149))
-  $outline = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 30, 10, 56), 12)
+      [System.Drawing.Color]::FromArgb(255, 188, 140, 255),
+      [System.Drawing.Color]::FromArgb(255, 84, 30, 168))
+  $outline = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 28, 9, 54), 12)
   $outline.LineJoin = 'Round'
 
-  # head/body
-  $head = New-Object System.Drawing.Drawing2D.GraphicsPath
-  $head.AddBezier(256, 108, 388, 96, 444, 178, 442, 270)
-  $head.AddBezier(442, 270, 446, 352, 392, 432, 256, 438)
-  $head.AddBezier(256, 438, 120, 432, 66, 352, 70, 270)
-  $head.AddBezier(70, 270, 68, 178, 124, 96, 256, 108)
-  $head.CloseFigure()
+  # head + body + tail, one continuous silhouette
+  $body = New-Object System.Drawing.Drawing2D.GraphicsPath
+  $pts = @(
+    (New-Object System.Drawing.PointF(84, 72)),
+    (New-Object System.Drawing.PointF(148, 132)),
+    (New-Object System.Drawing.PointF(166, 36)),
+    (New-Object System.Drawing.PointF(220, 122)),
+    (New-Object System.Drawing.PointF(258, 24)),
+    (New-Object System.Drawing.PointF(296, 120)),
+    (New-Object System.Drawing.PointF(392, 42)),
+    (New-Object System.Drawing.PointF(372, 142)),
+    (New-Object System.Drawing.PointF(444, 116)),
+    (New-Object System.Drawing.PointF(424, 222)),
+    (New-Object System.Drawing.PointF(372, 246))
+  )
+  $body.AddLines($pts)
+  $body.AddBezier(372, 246, 392, 318, 370, 372, 322, 398)
+  $body.AddBezier(322, 398, 286, 420, 232, 448, 150, 468)
+  $body.AddBezier(150, 468, 176, 428, 196, 392, 206, 360)
+  $body.AddBezier(206, 360, 170, 362, 132, 330, 120, 288)
+  $body.AddLine(120, 288, 100, 244)
+  $body.CloseFigure()
+  $g.FillPath($grad, $body)
+  $g.DrawPath($outline, $body)
 
-  # ears
-  $earL = New-Object System.Drawing.Drawing2D.GraphicsPath
-  $earL.AddPolygon(@(
-    (New-Object System.Drawing.PointF(118, 150)),
-    (New-Object System.Drawing.PointF(54, 30)),
-    (New-Object System.Drawing.PointF(204, 100))
-  ))
-  $earR = New-Object System.Drawing.Drawing2D.GraphicsPath
-  $earR.AddPolygon(@(
-    (New-Object System.Drawing.PointF(394, 150)),
-    (New-Object System.Drawing.PointF(458, 30)),
-    (New-Object System.Drawing.PointF(308, 100))
-  ))
-
-  foreach ($p in $earL, $earR, $head) {
-    $g.FillPath($grad, $p)
-    $g.DrawPath($outline, $p)
-  }
-  # ear inner shade
-  $earIn = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(70, 30, 10, 56))
-  $g.FillPolygon($earIn, @(
-    (New-Object System.Drawing.PointF(116, 128)),
-    (New-Object System.Drawing.PointF(82, 62)),
-    (New-Object System.Drawing.PointF(164, 102))
-  ))
-  $g.FillPolygon($earIn, @(
-    (New-Object System.Drawing.PointF(396, 128)),
-    (New-Object System.Drawing.PointF(430, 62)),
-    (New-Object System.Drawing.PointF(348, 102))
-  ))
-
-  # top-left body sheen
+  # top sheen
   $sheen = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(34, 255, 255, 255))
-  $g.FillEllipse($sheen, 112, 138, 196, 104)
+  $g.FillEllipse($sheen, 150, 132, 190, 86)
 
-  # eyes (slanted, glowing lavender with violet pupils)
-  $eyeFill = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 245, 240, 255))
+  # eyes
+  $eyeFill = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 246, 241, 255))
+  $eyePen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 28, 9, 54), 10)
+  $eyePen.LineJoin = 'Round'
   $eyeL = New-Object System.Drawing.Drawing2D.GraphicsPath
   $eyeL.AddPolygon(@(
-    (New-Object System.Drawing.PointF(130, 240)),
-    (New-Object System.Drawing.PointF(218, 268)),
-    (New-Object System.Drawing.PointF(206, 304)),
-    (New-Object System.Drawing.PointF(150, 280))
+    (New-Object System.Drawing.PointF(134, 194)),
+    (New-Object System.Drawing.PointF(222, 230)),
+    (New-Object System.Drawing.PointF(206, 262)),
+    (New-Object System.Drawing.PointF(150, 234))
   ))
   $eyeR = New-Object System.Drawing.Drawing2D.GraphicsPath
   $eyeR.AddPolygon(@(
-    (New-Object System.Drawing.PointF(382, 240)),
-    (New-Object System.Drawing.PointF(294, 268)),
-    (New-Object System.Drawing.PointF(306, 304)),
-    (New-Object System.Drawing.PointF(362, 280))
+    (New-Object System.Drawing.PointF(378, 194)),
+    (New-Object System.Drawing.PointF(290, 230)),
+    (New-Object System.Drawing.PointF(306, 262)),
+    (New-Object System.Drawing.PointF(362, 234))
   ))
-  $eyePen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 30, 10, 56), 9)
-  $eyePen.LineJoin = 'Round'
   foreach ($e in $eyeL, $eyeR) { $g.FillPath($eyeFill, $e); $g.DrawPath($eyePen, $e) }
-  $pupil = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 109, 40, 217))
-  $g.FillEllipse($pupil, 170, 268, 26, 26)
-  $g.FillEllipse($pupil, 316, 268, 26, 26)
+  $pupil = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 76, 29, 149))
+  $g.FillEllipse($pupil, 174, 226, 17, 24)
+  $g.FillEllipse($pupil, 321, 226, 17, 24)
   $spark = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 216, 180, 254))
-  $g.FillEllipse($spark, 176, 273, 9, 9)
-  $g.FillEllipse($spark, 322, 273, 9, 9)
+  $g.FillEllipse($spark, 179, 231, 7, 7)
+  $g.FillEllipse($spark, 326, 231, 7, 7)
 
-  # grin
-  $grin = New-Object System.Drawing.Drawing2D.GraphicsPath
-  $grin.AddBezier(138, 340, 190, 438, 322, 438, 374, 340)
-  $grin.AddBezier(374, 340, 330, 376, 182, 376, 138, 340)
-  $grin.CloseFigure()
-  $g.FillPath($eyeFill, $grin)
-  $grinPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 30, 10, 56), 10)
-  $grinPen.LineJoin = 'Round'
-  $g.DrawPath($grinPen, $grin)
-  # teeth separators
-  $toothPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 30, 10, 56), 7)
-  $toothPen.StartCap = 'Round'; $toothPen.EndCap = 'Round'
-  $g.SetClip($grin, [System.Drawing.Drawing2D.CombineMode]::Intersect)
-  foreach ($x in 172, 204, 236, 268, 300, 332, 360) {
-    $g.DrawLine($toothPen, $x, 330, $x, 445)
-  }
+  # jagged grin
+  $mouth = New-Object System.Drawing.Drawing2D.GraphicsPath
+  $mouth.AddPolygon(@(
+    (New-Object System.Drawing.PointF(152, 292)),
+    (New-Object System.Drawing.PointF(172, 314)),
+    (New-Object System.Drawing.PointF(182, 296)),
+    (New-Object System.Drawing.PointF(202, 324)),
+    (New-Object System.Drawing.PointF(214, 302)),
+    (New-Object System.Drawing.PointF(236, 336)),
+    (New-Object System.Drawing.PointF(248, 310)),
+    (New-Object System.Drawing.PointF(256, 342)),
+    (New-Object System.Drawing.PointF(264, 310)),
+    (New-Object System.Drawing.PointF(276, 336)),
+    (New-Object System.Drawing.PointF(298, 302)),
+    (New-Object System.Drawing.PointF(310, 324)),
+    (New-Object System.Drawing.PointF(330, 296)),
+    (New-Object System.Drawing.PointF(340, 314)),
+    (New-Object System.Drawing.PointF(360, 292)),
+    (New-Object System.Drawing.PointF(340, 350)),
+    (New-Object System.Drawing.PointF(306, 378)),
+    (New-Object System.Drawing.PointF(256, 388)),
+    (New-Object System.Drawing.PointF(206, 378)),
+    (New-Object System.Drawing.PointF(172, 350))
+  ))
+  $mouthFill = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 38, 10, 70))
+  $g.FillPath($mouthFill, $mouth)
+  $g.SetClip($mouth, [System.Drawing.Drawing2D.CombineMode]::Intersect)
+  $tongue = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 192, 132, 252))
+  $g.FillEllipse($tongue, 208, 348, 96, 44)
   $g.ResetClip()
+  $mouthPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 28, 9, 54), 9)
+  $mouthPen.LineJoin = 'Round'
+  $g.DrawPath($mouthPen, $mouth)
+
+  # floating claw hands
+  $handGrad = New-Object System.Drawing.Drawing2D.LinearGradientBrush(
+      (New-Object System.Drawing.PointF(0, 280)), (New-Object System.Drawing.PointF(0, 400)),
+      [System.Drawing.Color]::FromArgb(255, 205, 164, 255),
+      [System.Drawing.Color]::FromArgb(255, 124, 58, 237))
+  $handPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 28, 9, 54), 11)
+  $handPen.LineJoin = 'Round'
+  $handL = New-Object System.Drawing.Drawing2D.GraphicsPath
+  $handL.AddPolygon(@(
+    (New-Object System.Drawing.PointF(82, 392)),
+    (New-Object System.Drawing.PointF(46, 372)),
+    (New-Object System.Drawing.PointF(34, 338)),
+    (New-Object System.Drawing.PointF(22, 298)),
+    (New-Object System.Drawing.PointF(56, 326)),
+    (New-Object System.Drawing.PointF(52, 284)),
+    (New-Object System.Drawing.PointF(76, 330)),
+    (New-Object System.Drawing.PointF(104, 298)),
+    (New-Object System.Drawing.PointF(100, 352)),
+    (New-Object System.Drawing.PointF(108, 386))
+  ))
+  $handR = New-Object System.Drawing.Drawing2D.GraphicsPath
+  $handR.AddPolygon(@(
+    (New-Object System.Drawing.PointF(430, 392)),
+    (New-Object System.Drawing.PointF(466, 372)),
+    (New-Object System.Drawing.PointF(478, 338)),
+    (New-Object System.Drawing.PointF(490, 298)),
+    (New-Object System.Drawing.PointF(456, 326)),
+    (New-Object System.Drawing.PointF(460, 284)),
+    (New-Object System.Drawing.PointF(436, 330)),
+    (New-Object System.Drawing.PointF(408, 298)),
+    (New-Object System.Drawing.PointF(412, 352)),
+    (New-Object System.Drawing.PointF(404, 386))
+  ))
+  foreach ($h in $handL, $handR) { $g.FillPath($handGrad, $h); $g.DrawPath($handPen, $h) }
 
   $g.Dispose()
   $bmp
 }
 
 # logo png (512)
-$logoPath = Join-Path $assets 'gengar-logo.png'
-$big = New-GengarBitmap 512
+$logoPath = Join-Path $assets 'haunter-logo.png'
+$big = New-HaunterBitmap 512
 $big.Save($logoPath, [System.Drawing.Imaging.ImageFormat]::Png)
 $big.Dispose()
 Write-Host "wrote $logoPath"
@@ -207,13 +269,13 @@ Write-Host "wrote $logoPath"
 $sizes = 16, 24, 32, 48, 64, 128, 256
 $frames = @()
 foreach ($sz in $sizes) {
-  $b = New-GengarBitmap $sz
+  $b = New-HaunterBitmap $sz
   $ms = New-Object System.IO.MemoryStream
   $b.Save($ms, [System.Drawing.Imaging.ImageFormat]::Png)
   $frames += ,@($sz, $ms.ToArray())
   $ms.Dispose(); $b.Dispose()
 }
-$icoPath = Join-Path $assets 'gengar-icon.ico'
+$icoPath = Join-Path $assets 'haunter-icon.ico'
 $fs = [IO.File]::Create($icoPath)
 $bw = New-Object IO.BinaryWriter($fs)
 $bw.Write([UInt16]0); $bw.Write([UInt16]1); $bw.Write([UInt16]$frames.Count)

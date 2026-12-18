@@ -821,6 +821,21 @@ if (Test-Path $stateFile) {
 '@
 
 $win = [Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader $xaml))
+# Musica de abertura: bin\assets\genkar.mp3 em loop, volume em 10%, pelo MediaPlayer do Windows (WinRT).
+$music = $null
+$musicFile = Join-Path $bin 'assets\genkar.mp3'
+if ((Test-Path $musicFile) -and -not $env:STIVENLARP_LAUNCHER_SNAPSHOT) {
+    try {
+        [void][Windows.Media.Playback.MediaPlayer, Windows.Media.Playback, ContentType = WindowsRuntime]
+        [void][Windows.Media.Core.MediaSource, Windows.Media.Core, ContentType = WindowsRuntime]
+        $music = New-Object Windows.Media.Playback.MediaPlayer
+        $music.Volume = 0.10
+        $music.IsLoopingEnabled = $true
+        $music.AutoPlay = $true
+        $music.Source = [Windows.Media.Core.MediaSource]::CreateFromUri([Uri]$musicFile)
+        $win.Add_Closed({ if ($music) { try { $music.Pause(); $music.Dispose() } catch {} } })
+    } catch { $music = $null }
+}
 $ui = @{}
 'ModeDlss','ModeNative','NativeHint','ModeMvfg','ModeXess','ModeFsr','PresetBox','PresetC','PresetA','MultPanel','MultHint','ConS','ConX','FgOn','FgOff','GenBox',
 'BtnRestore','BtnFolder','BtnPlay','Status','UpdateBox','GameDirText','BtnGameDir','Welcome','BtnWelcome','WelcomeStatus' |
@@ -846,7 +861,7 @@ function Read-Image([string]$path) {
     $b = New-Object Windows.Media.Imaging.BitmapImage
     $b.BeginInit(); $b.CacheOption = 'OnLoad'; $b.UriSource = [Uri]$path; $b.EndInit(); $b.Freeze(); $b
 }
-$logoImg = Read-Image (Join-Path $bin 'assets\gengar-logo.png')
+$logoImg = Read-Image (Join-Path $bin 'assets\haunter-logo.png')
 if ($logoImg) { $win.FindName('LogoImg').Source = $logoImg; $win.FindName('WelcomeLogo').Source = $logoImg }
 # ETAPA 95: contato no Discord, nas abas Sobre e Orientacoes
 foreach ($n in 'BtnDiscord', 'BtnDiscordGuide') {
@@ -870,7 +885,7 @@ $win.FindName('BtnPix').Add_Click({
 })
 # <<< SO-NO-ZIP
 $win.AddHandler([Windows.Documents.Hyperlink]::RequestNavigateEvent, [Windows.Navigation.RequestNavigateEventHandler]{ param($s, $e) Start-Process $e.Uri.AbsoluteUri; $e.Handled = $true })
-$iconFile = Join-Path $bin 'assets\gengar-icon.ico'
+$iconFile = Join-Path $bin 'assets\haunter-icon.ico'
 if (Test-Path $iconFile) { try { $win.Icon = [Windows.Media.Imaging.BitmapFrame]::Create([Uri]$iconFile) } catch {} }
 
 # --- pasta do jogo (game-dir.txt, o mesmo arquivo que o configure.cmd escreve) ---

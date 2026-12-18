@@ -1,7 +1,8 @@
-GENGAR PEEK v1.0.0 - LAUNCHER ROXO PARA STIVENLVDK v3.9
+GENGAR PEEK v1.1.0 - LAUNCHER ROXO PARA STIVENLVDK v3.9
 ============================================================
 
-O que e: o launcher do StivenLVDK com visual roxo personalizado (tema Gengar).
+O que e: o launcher do StivenLVDK com visual roxo personalizado (tema
+Gengar), mascote Haunter e musica de abertura.
 Faz tudo o que o launcher original faz: Jogar, Graficos Avancados, Saves,
 Correcoes, Orientacoes, Sobre, Restaurar padrao, deteccao de placa e avisos.
 
@@ -19,11 +20,16 @@ data\7952987A\settings.ini. Pode abrir por qualquer um.
 ARQUIVOS DESTE ZIP
   Gengar Peek.exe                 atalho nativo (sem janela de console)
   bin\gengar-peek.ps1             launcher WPF com o tema roxo
-  bin\assets\gengar-logo.png      arte do Gengar
-  bin\assets\gengar-icon.ico      icone do executavel
+  bin\assets\haunter-logo.png     arte do Haunter (mascote)
+  bin\assets\haunter-icon.ico     icone do executavel
+  bin\assets\genkar.mp3           musica de abertura
   bin\assets\gengar-peek-exe.cs   fonte do atalho nativo
   LEIA-GENGAR-PEEK.txt            este arquivo
   LICENSE.txt                     GPL-3.0
+
+MUSICA
+  A faixa genkar.mp3 comeca quando o menu abre, em loop, com volume em 10%.
+  Se o arquivo nao existir, o launcher abre normalmente, sem som.
 
 REQUISITOS
   Windows 10 ou 11 com PowerShell 5.1 (o que ja vem no Windows) e o pacote
@@ -39,6 +45,7 @@ CREDITOS
   https://github.com/Stiven0101/StivenLVDK
   Larp (LarpCity), larp-amd (iceboerg00), VODKA (skuza) e demais creditos
   estao nas abas "Sobre e creditos" do launcher e no README do repositorio.
+  Musica de abertura: faixa GENKAR (genkar.mp3); direitos dos respectivos donos.
 
 LICENCA
   GPL-3.0 (veja LICENSE.txt). Este zip contem apenas o tema do launcher;

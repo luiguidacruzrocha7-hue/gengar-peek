@@ -1,6 +1,6 @@
 // Gengar Peek.exe: so abre bin\gengar-peek.ps1 (o launcher de verdade) sem janela de console.
 // Compilado com:
-// csc /target:winexe /win32icon:bin\assets\gengar-icon.ico /out:"Gengar Peek.exe" bin\assets\gengar-peek-exe.cs
+// csc /target:winexe /win32icon:bin\assets\haunter-icon.ico /out:"Gengar Peek.exe" bin\assets\gengar-peek-exe.cs
 using System;
 using System.Diagnostics;
 using System.IO;
