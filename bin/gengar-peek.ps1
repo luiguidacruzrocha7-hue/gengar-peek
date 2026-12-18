@@ -3,8 +3,23 @@
 # frame_generation), bin\sm86\dlssg_sm86.ini (Preset) e bin\launcher.json (ultimas escolhas).
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
 $ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
 $bin  = $PSScriptRoot
 $here = Split-Path -Parent $bin
+$logDir   = Join-Path $here 'logs'
+$errorLog = Join-Path $logDir 'launcher-error.txt'
+function Write-LauncherError([string]$where, [string]$message) {
+    try {
+        New-Item -ItemType Directory -Force $logDir | Out-Null
+        Add-Content -LiteralPath $errorLog -Value @("$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') [$where] $message", '') -Encoding UTF8
+    } catch {}
+}
+# v1.2 (do larp-more-better): erro que para o launcher vira uma mensagem amigavel e fica gravado em logs\launcher-error.txt
+trap {
+    try { Write-LauncherError 'fatal' "$($_.Exception.Message) | $($_.InvocationInfo.PositionMessage)" } catch {}
+    try { [void][Windows.MessageBox]::Show("O Gengar Peek encontrou um erro e precisa fechar.`n`n$($_.Exception.Message)`n`nOs detalhes foram gravados em logs\launcher-error.txt.", 'Gengar Peek', 'OK', 'Error') } catch {}
+    exit 1
+}
 $settingsIni = Join-Path $here 'data\7952987A\settings.ini'
 $sm86Ini     = Join-Path $bin 'sm86\dlssg_sm86.ini'
 $stateFile   = Join-Path $bin 'launcher.json'
@@ -448,6 +463,18 @@ if (Test-Path $stateFile) {
             </Grid>
           </Border>
 
+          <!-- v1.2: verificacao do PC antes de jogar (como os system checks do larp-more-better) -->
+          <Border Style="{StaticResource Panel}" Padding="18,14,14,14">
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                <TextBlock Style="{StaticResource Section}" Margin="0,0,0,6" Text="VERIFICAÇÃO DO PC"/>
+                <StackPanel x:Name="PcCheckList"/>
+              </StackPanel>
+              <Button x:Name="BtnPcCheck" Grid.Column="1" Style="{StaticResource Btn}" Content="Verificar de novo" FontSize="12.5" VerticalAlignment="Top"/>
+            </Grid>
+          </Border>
+
           <!-- ETAPA 70: saves (abrir a pasta e importar de outra instalacao) -->
           <Border Style="{StaticResource Panel}" Padding="18,14,14,14">
             <Grid>
@@ -478,7 +505,19 @@ if (Test-Path $stateFile) {
         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
         <StackPanel Grid.Row="0">
           <TextBlock Text="Gráficos Avançados" FontSize="30" FontWeight="Bold"/>
-          <TextBlock Style="{StaticResource Hint}" FontSize="13" Margin="0,4,0,14" Text="As mesmas opções gráficas do F10, para ajustar antes de abrir o jogo. Cada mudança é salva na hora no settings.ini. Padrão do jogo: deixa o valor que o jogo usaria. Geração de quadros e multiplicador ficam na aba Jogar."/>
+          <TextBlock Style="{StaticResource Hint}" FontSize="13" Margin="0,4,0,12" Text="As mesmas opções gráficas do F10, para ajustar antes de abrir o jogo. Cada mudança é salva na hora no settings.ini. Padrão do jogo: deixa o valor que o jogo usaria. Geração de quadros e multiplicador ficam na aba Jogar."/>
+          <!-- v1.2: busca ao vivo em todas as categorias (Ctrl+F); inspirada nas opcoes pesquisaveis do larp-more-better -->
+          <Border Background="#1B1429" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="8" Padding="12,4,8,4" Margin="0,0,0,10">
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <TextBlock Text="Buscar" FontSize="12" FontWeight="SemiBold" Foreground="#D8B4FE" VerticalAlignment="Center" Margin="0,0,10,0"/>
+              <Grid Grid.Column="1">
+                <TextBox x:Name="GraphicsSearch" Background="Transparent" BorderThickness="0" Foreground="#F2F2F5" CaretBrush="#D8B4FE" SelectionBrush="#A855F7" FontSize="13" VerticalContentAlignment="Center" Height="28"/>
+                <TextBlock x:Name="GraphicsSearchHint" Text="Pesquisar opção por nome, chave, descrição ou valor...  (Ctrl+F)" Foreground="#8D82A8" FontSize="12.5" VerticalAlignment="Center" Margin="2,0,0,0" IsHitTestVisible="False"/>
+              </Grid>
+              <Button x:Name="BtnGraphicsSearchClear" Grid.Column="2" Style="{StaticResource Btn}" Content="Limpar" FontSize="11.5" Padding="10,4" Margin="8,0,0,0" Visibility="Collapsed"/>
+            </Grid>
+          </Border>
           <WrapPanel x:Name="GraphicsTabs" Margin="0,0,0,8"/>
         </StackPanel>
         <ScrollViewer x:Name="GraphicsScroll" Grid.Row="1" VerticalScrollBarVisibility="Hidden" Padding="0,0,0,10">
@@ -840,6 +879,13 @@ $ui = @{}
 'ModeDlss','ModeNative','NativeHint','ModeMvfg','ModeXess','ModeFsr','PresetBox','PresetC','PresetA','MultPanel','MultHint','ConS','ConX','FgOn','FgOff','GenBox',
 'BtnRestore','BtnFolder','BtnPlay','Status','UpdateBox','GameDirText','BtnGameDir','Welcome','BtnWelcome','WelcomeStatus' |
     ForEach-Object { $ui[$_] = $win.FindName($_) }
+# v1.2 (do larp-more-better): erro dentro de um clique/evento nao fecha o launcher: fica no log e no aviso de status
+$win.Dispatcher.Add_UnhandledException({
+    param($s, $e)
+    Write-LauncherError 'evento' "$($e.Exception.Message) | $($e.Exception.StackTrace)"
+    try { $ui.Status.Text = "Erro: $($e.Exception.Message)" } catch {}
+    $e.Handled = $true
+})
 # ETAPA 40: janela sem a moldura do Windows (como o launcher do VODKA): arrastar, minimizar, fechar e as paginas.
 $win.FindName('TitleBar').Add_MouseLeftButtonDown({ try { $win.DragMove() } catch {} })
 $win.FindName('BtnMin').Add_Click({ $win.WindowState = 'Minimized' })
@@ -905,6 +951,7 @@ function Show-GameDir {
         $ui.GameDirText.Text = 'nenhuma pasta escolhida'
         $ui.Welcome.Visibility = 'Visible'; $ui.BtnPlay.IsEnabled = $false
     }
+    if (Get-Command Update-PcCheck -ErrorAction SilentlyContinue) { Update-PcCheck }
 }
 function Select-GameDir {
     Add-Type -AssemblyName System.Windows.Forms
@@ -1179,8 +1226,89 @@ function Get-GraphicsCategory([string]$k) {
 
 $script:graphicsBuilt = $false
 $script:graphicsTab = 'video'
+$script:graphicsQuery = ''
+# v1.2 (do display.ps1 do larp-more-better): modo real da tela (resolucao e Hz) para marcar a resolucao nativa
+function Get-DisplayMode {
+    try {
+        if (-not ('GengarDisplay' -as [type])) {
+            Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class GengarDisplay {
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    struct DEVMODE {
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string dmDeviceName;
+        public short dmSpecVersion, dmDriverVersion, dmSize, dmDriverExtra;
+        public int dmFields;
+        public int dmPositionX, dmPositionY, dmDisplayOrientation, dmDisplayFixedOutput;
+        public short dmColor, dmDuplex, dmYResolution, dmTTOption, dmCollate;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string dmFormName;
+        public short dmLogPixels;
+        public int dmBitsPerPel, dmPelsWidth, dmPelsHeight, dmDisplayFlags, dmDisplayFrequency;
+        public int dmICMMethod, dmICMIntent, dmMediaType, dmDitherType, dmReserved1, dmReserved2, dmPanningWidth, dmPanningHeight;
+    }
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    static extern bool EnumDisplaySettingsW(string device, int mode, ref DEVMODE dm);
+    public static int[] Get() {
+        var dm = new DEVMODE();
+        dm.dmSize = (short)Marshal.SizeOf(typeof(DEVMODE));
+        if (!EnumDisplaySettingsW(null, -1, ref dm)) return null;
+        return new int[] { dm.dmPelsWidth, dm.dmPelsHeight, dm.dmDisplayFrequency };
+    }
+}
+'@
+        }
+        $m = [GengarDisplay]::Get()
+        if ($m -and $m[0] -gt 0) { return @{ Width = [int]$m[0]; Height = [int]$m[1]; Hz = [int]$m[2]; Key = "$($m[0])x$($m[1])" } }
+    } catch {}
+    return $null
+}
+$script:displayMode = Get-DisplayMode
+if ($env:STIVENLARP_LAUNCHER_SNAPSHOT -and $env:STIVENLARP_LAUNCHER_FAKE_SCREEN) {   # so para conferir o visual
+    $p = $env:STIVENLARP_LAUNCHER_FAKE_SCREEN -split 'x'
+    if ($p.Count -ge 2) { $script:displayMode = @{ Width = [int]$p[0]; Height = [int]$p[1]; Hz = $(if ($p.Count -ge 3) { [int]$p[2] } else { 60 }); Key = "$($p[0])x$($p[1])" } }
+}
+# v1.2: busca sem diferenciar maiusculas nem acentos ("resolucao" acha "Resolução")
+function ConvertTo-SearchText([string]$s) {
+    if (-not $s) { return '' }
+    $d = $s.Normalize([Text.NormalizationForm]::FormD)
+    $sb = New-Object Text.StringBuilder
+    foreach ($ch in $d.ToCharArray()) {
+        if ([Globalization.CharUnicodeInfo]::GetUnicodeCategory($ch) -ne [Globalization.UnicodeCategory]::NonSpacingMark) { [void]$sb.Append($ch) }
+    }
+    $sb.ToString().ToLowerInvariant()
+}
+$script:graphicsSearchTimer = New-Object Windows.Threading.DispatcherTimer
+$script:graphicsSearchTimer.Interval = [TimeSpan]::FromMilliseconds(130)
+$script:graphicsSearchTimer.Add_Tick({
+    $script:graphicsSearchTimer.Stop()
+    if ($win.FindName('NavGraphics').IsChecked) { Update-GraphicsPage }
+})
+$win.FindName('GraphicsSearch').Add_TextChanged({
+    $script:graphicsQuery = $this.Text
+    $win.FindName('GraphicsSearchHint').Visibility = $(if ($this.Text) { 'Collapsed' } else { 'Visible' })
+    $win.FindName('BtnGraphicsSearchClear').Visibility = $(if ($this.Text) { 'Visible' } else { 'Collapsed' })
+    $script:graphicsSearchTimer.Stop(); $script:graphicsSearchTimer.Start()
+})
+$win.FindName('BtnGraphicsSearchClear').Add_Click({
+    $win.FindName('GraphicsSearch').Text = ''
+    $win.FindName('GraphicsSearch').Focus()
+})
+# atalhos: Ctrl+F abre a busca (de qualquer aba); Esc limpa a busca
+$win.Add_PreviewKeyDown({
+    param($s, $e)
+    if ($e.Key -eq [Windows.Input.Key]::F -and ([Windows.Input.Keyboard]::Modifiers -band [Windows.Input.ModifierKeys]::Control)) {
+        if (-not $win.FindName('NavGraphics').IsChecked) { $win.FindName('NavGraphics').IsChecked = $true }
+        $win.FindName('GraphicsSearch').Focus(); $win.FindName('GraphicsSearch').SelectAll()
+        $e.Handled = $true
+    } elseif ($e.Key -eq [Windows.Input.Key]::Escape -and $win.FindName('GraphicsSearch').IsKeyboardFocusWithin -and $win.FindName('GraphicsSearch').Text) {
+        $win.FindName('GraphicsSearch').Text = ''
+        $e.Handled = $true
+    }
+})
 function Update-GraphicsPage {
     # ETAPA 46: abas horizontais por categoria; a lista mostra so a aba escolhida
+    # v1.2: com texto na busca, mostra de todas as categorias as opcoes que combinam (nome, chave, descricao ou valor)
     $tabs = $win.FindName('GraphicsTabs')
     if (-not $script:graphicsBuilt) {
         $tabs.Children.Clear()
@@ -1194,20 +1322,37 @@ function Update-GraphicsPage {
         }
         $script:graphicsBuilt = $true
     }
+    $q = $script:graphicsQuery.Trim()
+    $searching = [bool]$q
+    $nq = ConvertTo-SearchText $q
+    $tabs.Visibility = $(if ($searching) { 'Collapsed' } else { 'Visible' })
     $list = $win.FindName('GraphicsList'); $list.Children.Clear()
     $win.FindName('GraphicsScroll').ScrollToTop()
     if (-not (Test-Path $graphicsFile)) { $list.Children.Add((New-Object Windows.Controls.TextBlock -Property @{ Text = 'Falta o bin\graficos-avancados.txt.'; Foreground = '#FF6B6B' })) | Out-Null; return }
     $values = Read-IniValues $settingsIni
     $cat = $graphicsCategories | Where-Object { $_[0] -eq $script:graphicsTab } | Select-Object -First 1
-    if ($cat -and $cat[2]) { $list.Children.Add((New-Object Windows.Controls.TextBlock -Property @{ Text = $cat[2]; FontSize = 12; Foreground = '#8D82A8'; Margin = '2,0,0,10' })) | Out-Null }
+    if (-not $searching -and $cat -and $cat[2]) {
+        $catDesc = $cat[2]
+        if ($script:graphicsTab -eq 'video' -and $script:displayMode) { $catDesc = "$catDesc  Sua tela agora: $($script:displayMode.Key) · $($script:displayMode.Hz) Hz." }
+        $list.Children.Add((New-Object Windows.Controls.TextBlock -Property @{ Text = $catDesc; FontSize = 12; Foreground = '#8D82A8'; Margin = '2,0,0,10'; TextWrapping = 'Wrap' })) | Out-Null
+    }
+    $shown = 0
     foreach ($row in [IO.File]::ReadAllLines($graphicsFile, [Text.Encoding]::UTF8)) {
         $f = $row -split '\|', 5; if ($f.Count -lt 5) { continue }
-        if ((Get-GraphicsCategory $f[1]) -ne $script:graphicsTab) { continue }
+        $catId = Get-GraphicsCategory $f[1]
+        if (-not $searching -and $catId -ne $script:graphicsTab) { continue }
         $sec, $key, $label, $choiceText, $about = $f
         if ($gpu.Amd -and $key -in $vodkaOnly) { continue }
         $opts = @('default') + @($choiceText -split ';' | Where-Object { $_ })
         $cur = $values["$sec|$key"]; if (-not $cur) { $cur = 'default' }
         if ($opts -notcontains $cur) { $opts += $cur }
+        $rowCat = $graphicsCategories | Where-Object { $_[0] -eq $catId } | Select-Object -First 1
+        $rowCatName = if ($rowCat) { $rowCat[3] } else { '' }
+        if ($searching) {
+            $hay = ConvertTo-SearchText "$label $key $about $($choiceText -replace ';', ' ') $(Get-ValueName $cur) $rowCatName"
+            if ($hay.IndexOf($nq, [StringComparison]::Ordinal) -lt 0) { continue }
+        }
+        $shown++
 
         $card = New-Object Windows.Controls.Border -Property @{ Background = '#141020'; BorderBrush = '#2E2342'; BorderThickness = 1; CornerRadius = 8; Padding = '14,10'; Margin = '0,0,0,6' }
         $g = New-Object Windows.Controls.Grid
@@ -1222,6 +1367,11 @@ function Update-GraphicsPage {
             $tag.Child = New-Object Windows.Controls.TextBlock -Property @{ Text = 'NÃO TESTADO'; FontSize = 9.5; FontWeight = 'Bold'; Foreground = '#B9AED6' }
             $nameRow.Children.Add($tag) | Out-Null
         }
+        if ($searching -and $rowCatName) {
+            $ctag = New-Object Windows.Controls.Border -Property @{ BorderBrush = '#2E2342'; BorderThickness = 1; CornerRadius = 4; Padding = '5,0'; VerticalAlignment = 'Center'; Margin = '6,0,0,0' }
+            $ctag.Child = New-Object Windows.Controls.TextBlock -Property @{ Text = $rowCatName.ToUpperInvariant(); FontSize = 9; FontWeight = 'Bold'; Foreground = '#8D82A8' }
+            $nameRow.Children.Add($ctag) | Out-Null
+        }
         $txt.Children.Add($nameRow) | Out-Null
         $txt.Children.Add((New-Object Windows.Controls.TextBlock -Property @{ Text = $about; FontSize = 12; Foreground = '#B9AED6'; TextWrapping = 'Wrap'; Margin = '0,2,0,0' })) | Out-Null
         $g.Children.Add($txt) | Out-Null
@@ -1232,11 +1382,12 @@ function Update-GraphicsPage {
             $info = @{ Sec = $sec; Key = $key; Label = $label }
             foreach ($o in $opts) {
                 $name = $sizeNames[$o]; if (-not $name) { $name = $o }
-                $sub = $(if ($o -eq 'default') { 'do jogo' } elseif ($name -eq $o) { 'personalizada' } else { $o })
+                $isNative = $script:displayMode -and ($o -eq $script:displayMode.Key)
+                $sub = $(if ($o -eq 'default') { 'do jogo' } elseif ($isNative) { "SUA TELA · $($script:displayMode.Hz) Hz" } elseif ($name -eq $o) { 'personalizada' } else { $o })
                 $rb = New-Object Windows.Controls.RadioButton -Property @{ GroupName = 'gres'; Style = $win.FindResource('Pill'); Tag = @($info, $o); Margin = '0,0,8,0'; MinWidth = 96 }
                 $sp = New-Object Windows.Controls.StackPanel
                 $sp.Children.Add((New-Object Windows.Controls.TextBlock -Property @{ Text = $name; FontWeight = 'SemiBold'; FontSize = 13; HorizontalAlignment = 'Center' })) | Out-Null
-                $sp.Children.Add((New-Object Windows.Controls.TextBlock -Property @{ Text = $sub; FontSize = 11; Foreground = '#B9AED6'; HorizontalAlignment = 'Center' })) | Out-Null
+                $sp.Children.Add((New-Object Windows.Controls.TextBlock -Property @{ Text = $sub; FontSize = 11; Foreground = $(if ($isNative) { '#D8B4FE' } else { '#B9AED6' }); FontWeight = $(if ($isNative) { 'SemiBold' } else { 'Normal' }); HorizontalAlignment = 'Center' })) | Out-Null
                 $rb.Content = $sp
                 if ($o -eq $cur) { $rb.IsChecked = $true }
                 $rb.Add_Checked({ param($s, $e) Set-GraphicsResolution $s.Tag[0] $s.Tag[1] })
@@ -1262,6 +1413,13 @@ function Update-GraphicsPage {
         $g.Children.Add($pick) | Out-Null
         $card.Child = $g
         $list.Children.Add($card) | Out-Null
+    }
+    if ($searching) {
+        if ($shown -eq 0) {
+            $list.Children.Add((New-Object Windows.Controls.TextBlock -Property @{ Text = "Nenhuma opção gráfica combina com `"$q`". Tente outro termo (ex.: dlss, sombra, resolução, ray tracing)."; Foreground = '#B9AED6'; FontSize = 13; TextWrapping = 'Wrap'; Margin = '2,8,0,0' })) | Out-Null
+        } else {
+            $list.Children.Insert(0, (New-Object Windows.Controls.TextBlock -Property @{ Text = "$shown opção(ões) para `"$q`" em todas as categorias:"; FontSize = 12.5; Foreground = '#D8B4FE'; Margin = '2,0,0,8' }))
+        }
     }
 }
 
@@ -1352,6 +1510,47 @@ function Test-RivaTuner {
     if ($env:STIVENLARP_LAUNCHER_FAKE_RTSS) { return $env:STIVENLARP_LAUNCHER_FAKE_RTSS -eq 'on' }   # so para testar o aviso
     return [bool](Get-Process -Name 'RTSS', 'RTSSHooksLoader', 'RTSSHooksLoader64' -ErrorAction SilentlyContinue)
 }
+# v1.2: verificacao do PC na pagina Jogar (como os system checks do larp-more-better)
+function Add-PcRow([System.Windows.Controls.StackPanel]$panel, [bool]$ok, [string]$text) {
+    $g = New-Object Windows.Controls.Grid
+    $c0 = New-Object Windows.Controls.ColumnDefinition; $c0.Width = '18'
+    $c1 = New-Object Windows.Controls.ColumnDefinition; $c1.Width = '*'
+    $g.ColumnDefinitions.Add($c0); $g.ColumnDefinitions.Add($c1)
+    $icon = New-Object Windows.Controls.TextBlock -Property @{ Text = $(if ($ok) { '✔' } else { '⚠' }); Foreground = $(if ($ok) { '#A855F7' } else { '#F59E0B' }); FontSize = 12; Margin = '0,1,0,2' }
+    $t = New-Object Windows.Controls.TextBlock -Property @{ Text = $text; Foreground = $(if ($ok) { '#B9AED6' } else { '#FCD34D' }); FontSize = 12.5; TextWrapping = 'Wrap'; Margin = '0,0,0,2' }
+    [Windows.Controls.Grid]::SetColumn($t, 1)
+    [void]$g.Children.Add($icon); [void]$g.Children.Add($t)
+    [void]$panel.Children.Add($g)
+}
+function Get-PagefileCheck {
+    try {
+        $use = @(Get-CimInstance Win32_PageFileUsage -ErrorAction Stop | ForEach-Object { $_.Name.Substring(0, 2).ToUpper() } | Sort-Object -Unique)
+        if ($use.Count -eq 0) { return @($false, 'Arquivo de paginação: desligado — o recomendado é deixar no C:.') }
+        if ($use.Count -eq 1 -and $use[0] -eq 'C:') { return @($true, 'Arquivo de paginação: só no C: (recomendado).') }
+        if ($use -contains 'C:') { return @($false, "Arquivo de paginação: está em $($use -join ', ') — o ideal é deixar só no C:.") }
+        return @($false, "Arquivo de paginação: está em $($use -join ', '), fora do C: — recomendado trocar.")
+    } catch { return $null }
+}
+function Update-PcCheck {
+    $panel = $win.FindName('PcCheckList'); if (-not $panel) { return }
+    $panel.Children.Clear()
+    if ($gpu.Name) { Add-PcRow $panel (-not $gpuUnsupported) "Placa de vídeo: $($gpu.Name)$(if ($gpuUnsupported) { ' (não suportada)' } elseif ($gpu.Amd) { ' (AMD, em teste)' } else { '' })" }
+    else { Add-PcRow $panel $false 'Placa de vídeo: não identificada.' }
+    switch (Get-HagsState) {
+        'on'     { Add-PcRow $panel $true  'Agendamento de GPU: ligado.' }
+        'off'    { Add-PcRow $panel $false 'Agendamento de GPU: desligado — o DLSS Frame Generation precisa dele.' }
+        'reboot' { Add-PcRow $panel $false 'Agendamento de GPU: ligado, mas só vale depois de reiniciar o PC.' }
+        default  { Add-PcRow $panel $true  'Agendamento de GPU: não verificado neste PC.' }
+    }
+    $pf = Get-PagefileCheck
+    if ($pf) { Add-PcRow $panel ([bool]$pf[0]) ([string]$pf[1]) }
+    if (Test-RivaTuner) { Add-PcRow $panel $false 'RivaTuner/MSI Afterburner aberto — junto com o MFG Super Motion pode fechar o jogo na abertura.' }
+    else { Add-PcRow $panel $true 'RivaTuner: fechado.' }
+    $gd = Get-GameDir
+    if ($gd) { Add-PcRow $panel $true "Pasta do jogo: $gd" } else { Add-PcRow $panel $false 'Pasta do jogo: ainda não escolhida.' }
+}
+$win.FindName('BtnPcCheck').Add_Click({ Update-PcCheck; $ui.Status.Text = 'Verificação do PC atualizada.' })
+Update-PcCheck
 
 $ui.BtnPlay.Add_Click({
     try {
@@ -1416,14 +1615,28 @@ $ui.BtnPlay.Add_Click({
 
 $ui.BtnRestore.Add_Click({
     if (Test-GameOpen) { $ui.Status.Text = 'Feche o jogo antes de restaurar.'; return }
+    # v1.2: confirma antes e guarda backup do que vai ser sobrescrito (como o Backup-UpdatedSettings do larp-more-better)
+    $confirm = [Windows.MessageBox]::Show("Restaurar o padrão do Gengar Peek?`n`nAs suas escolhas de gráficos voltam ao padrão. Antes de mexer, o launcher guarda uma cópia dos arquivos atuais na pasta data\7952987A\backups\.", 'Gengar Peek', 'YesNo', 'Question')
+    if ($confirm -ne 'Yes') { return }
     $p = Join-Path $here 'padrao-stivenlarp'
+    $savedTo = ''
     try {
+        $bk = Join-Path $here ('data\7952987A\backups\restore-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
+        $toSave = @($settingsIni, (Join-Path $bin 'launch.ps1'), (Join-Path $here 'options.ini'), (Join-Path (Split-Path $settingsIni) 'menu_style.ini'), $sm86Ini)
+        $any = $false
+        foreach ($f in $toSave) {
+            if (Test-Path -LiteralPath $f) {
+                if (-not $any) { New-Item -ItemType Directory -Force $bk | Out-Null; $any = $true }
+                Copy-Item -LiteralPath $f (Join-Path $bk (Split-Path $f -Leaf)) -Force
+            }
+        }
+        if ($any) { $savedTo = ' Backup em data\7952987A\backups\' + (Split-Path $bk -Leaf) + '.' }
         Copy-Item (Join-Path $p 'settings.ini') $settingsIni -Force
         Copy-Item (Join-Path $p 'launch.ps1') (Join-Path $bin 'launch.ps1') -Force
         Copy-Item (Join-Path $p 'vodka.exe') (Join-Path $bin 'vodka.exe') -Force
         Copy-Item (Join-Path $p 'options.ini') (Join-Path $here 'options.ini') -Force
         Copy-Item (Join-Path $p 'menu_style.ini') (Join-Path (Split-Path $settingsIni) 'menu_style.ini') -Force   # F10 com o menu novo (ETAPA 51)
-        $ui.Status.Text = 'Padrão do Gengar Peek restaurado.'
+        $ui.Status.Text = "Padrão do Gengar Peek restaurado.$savedTo"
     } catch { $ui.Status.Text = "Erro ao restaurar: $($_.Exception.Message)" }
 })
 
@@ -1562,6 +1775,7 @@ if ($env:STIVENLARP_LAUNCHER_FAKE_LATEST) {
 }
 
 
+if ($env:STIVENLARP_LAUNCHER_SEARCH) { $win.FindName('GraphicsSearch').Text = $env:STIVENLARP_LAUNCHER_SEARCH }   # so para conferir o visual
 if ($env:STIVENLARP_LAUNCHER_PAGE -eq 'graphics') { $win.FindName('NavGraphics').IsChecked = $true }   # so para conferir o visual
 if ($env:STIVENLARP_LAUNCHER_SNAPSHOT) {
     # so para conferir o visual: desenha a janela num PNG e sai, sem abrir nada

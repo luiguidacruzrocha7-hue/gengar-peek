@@ -3,10 +3,10 @@
 </p>
 
 <h1 align="center">Gengar Peek</h1>
-<p align="center">Launcher roxo personalizado para o pacote <b>StivenLVDK v3.9</b>, com mascote Haunter e música de abertura.</p>
+<p align="center">Launcher roxo personalizado para o pacote <b>StivenLVDK v3.9</b>, com mascote Haunter, música de abertura e melhorias inspiradas no launcher do larp-more-better.</p>
 
 <p align="center">
-  <a href="https://github.com/luiguidacruzrocha7-hue/gengar-peek/releases/latest"><img alt="Download" src="https://img.shields.io/badge/download-v1.1.0-A855F7?style=for-the-badge&logo=github"></a>
+  <a href="https://github.com/luiguidacruzrocha7-hue/gengar-peek/releases/latest"><img alt="Download" src="https://img.shields.io/badge/download-v1.2.0-A855F7?style=for-the-badge&logo=github"></a>
   <img alt="GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-D8B4FE?style=for-the-badge">
   <img alt="Windows" src="https://img.shields.io/badge/Windows-10%20%2F%2011-2E2342?style=for-the-badge&logo=windows">
 </p>
@@ -15,13 +15,13 @@
 
 ## Baixar
 
-- **Pacote pronto (overlay):** [Gengar-Peek-v1.1.0.zip](https://github.com/luiguidacruzrocha7-hue/gengar-peek/releases/latest) — é só extrair dentro da pasta do StivenLVDK.
+- **Pacote pronto (overlay):** [Gengar-Peek-v1.2.0.zip](https://github.com/luiguidacruzrocha7-hue/gengar-peek/releases/latest) — é só extrair dentro da pasta do StivenLVDK.
 - **Código-fonte:** botão **Code → Download ZIP** ou `git clone https://github.com/luiguidacruzrocha7-hue/gengar-peek.git`.
 
 ## Como instalar
 
 1. Tenha o **StivenLVDK v3.9** extraído em uma pasta. Se ainda não tem, baixe o pacote base em [github.com/Stiven0101/StivenLVDK/releases/latest](https://github.com/Stiven0101/StivenLVDK/releases/latest) e extraia tudo.
-2. Baixe `Gengar-Peek-v1.1.0.zip` na página de [Releases](https://github.com/luiguidacruzrocha7-hue/gengar-peek/releases/latest).
+2. Baixe `Gengar-Peek-v1.2.0.zip` na página de [Releases](https://github.com/luiguidacruzrocha7-hue/gengar-peek/releases/latest).
 3. Extraia o conteúdo do zip **dentro da pasta do StivenLVDK** (onde fica o `StivenLVDK Launcher.exe`), mandando substituir os arquivos quando perguntar. Os arquivos novos são:
    - `Gengar Peek.exe`
    - `bin\gengar-peek.ps1`
@@ -47,6 +47,17 @@ Tudo o que o launcher original do StivenLVDK v3.9 faz, com outro visual:
 - **Restaurar padrão** e **Abrir pasta** na barra inferior, e a checagem de nova versão do pacote base no GitHub.
 - **Pasta do jogo:** escolhida na primeira execução e trocável depois pelo botão **Trocar pasta**.
 - **Música de abertura:** a faixa `bin\assets\genkar.mp3` começa a tocar assim que o menu abre, em loop, com o volume em **10%** (volume fixo, definido no script). Fecha junto com a janela. Se o arquivo não existir, o launcher abre em silêncio.
+
+### Novidades da v1.2.0 (inspiradas no launcher do larp-more-better v0.6.3)
+
+- **Busca nos Gráficos Avançados:** caixa de busca ao vivo (**Ctrl+F** de qualquer aba; **Esc** limpa) que procura em todas as categorias por nome, chave, descrição, valor ou categoria, sem diferenciar maiúsculas nem acentos (`resolucao` acha "Resolução"). Cada resultado mostra a tag da categoria e o contador; sem resultado, sugere termos.
+- **Resolução nativa marcada:** o launcher lê o modo real da tela (resolução e taxa de atualização, via `EnumDisplaySettingsW`, como o `display.ps1` do larp-more-better). A aba Vídeo e tela mostra "Sua tela agora: 2560x1440 · 180 Hz" e o botão da resolução nativa ganha o selo **SUA TELA · 180 Hz**.
+- **Verificação do PC na aba Jogar:** quadro com placa de vídeo, Agendamento de GPU (estado real pelo driver), arquivo de paginação, RivaTuner aberto/fechado e pasta do jogo, com botão **Verificar de novo**. Atualiza sozinho ao trocar a pasta do jogo.
+- **Restaurar padrão mais seguro:** pede confirmação e guarda uma cópia dos arquivos atuais em `data\7952987A\backups\restore-AAAAMMDD-HHMMSS\` antes de sobrescrever (como o backup de configurações do larp-more-better).
+- **Erros não derrubam mais o launcher:** falhas ficam registradas em `logs\launcher-error.txt` (data, hora e origem). Erro dentro de um clique vira aviso na barra de status; erro fatal mostra uma mensagem amigável e grava o log. `$ProgressPreference = 'SilentlyContinue'` evita lentidão em operações do PowerShell.
+
+![Gráficos Avançados com a resolução nativa marcada](docs/screenshot-graficos.png)
+![Busca nos Gráficos Avançados](docs/screenshot-busca.png)
 
 ### Paleta roxa personalizada
 
@@ -79,6 +90,7 @@ bin/assets/haunter-icon.ico     ícone do executável (16 a 256 px)
 bin/assets/genkar.mp3           música de abertura (toca em loop, volume 10%)
 bin/assets/gengar-peek-exe.cs   fonte do atalho nativo
 tools/build-gengar-peek.ps1     gerador do script e das artes a partir do launcher base
+tools/gengar-v12.pairs.txt      pares de texto que o gerador aplica para as melhorias da v1.2.0
 docs/                           capturas de tela e arte
 LEIA-GENGAR-PEEK.txt            instruções curtas que vão no zip
 LICENSE.txt                     GPL-3.0
@@ -98,7 +110,7 @@ O script `bin\gengar-peek.ps1` é derivado de `bin\launcher.ps1` do StivenLVDK v
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\build-gengar-peek.ps1 -Root "C:\caminho\para\stiven"
 ```
 
-O script gera `bin\gengar-peek.ps1`, `bin\assets\haunter-logo.png` e `bin\assets\haunter-icon.ico` idênticos aos publicados aqui. O `bin\assets\genkar.mp3` não é gerado pela ferramenta: é um arquivo de áudio separado que acompanha o release (basta copiá-lo para `bin\assets\`).
+O script gera `bin\gengar-peek.ps1`, `bin\assets\haunter-logo.png` e `bin\assets\haunter-icon.ico` idênticos aos publicados aqui. O `bin\assets\genkar.mp3` não é gerado pela ferramenta: é um arquivo de áudio separado que acompanha o release (basta copiá-lo para `bin\assets\`). As melhorias da v1.2.0 são aplicadas pelo mesmo gerador a partir de `tools\gengar-v12.pairs.txt` (o gerador falha se alguma âncora não bater exatamente uma vez).
 
 ## Créditos
 
@@ -108,6 +120,7 @@ O script gera `bin\gengar-peek.ps1`, `bin\assets\haunter-logo.png` e `bin\assets
 - **VODKA**, por skuza (núcleo NVIDIA): [github.com/skuza-oss/vodka](https://github.com/skuza-oss/vodka).
 - Correção de luz e sombras para GTX série 16: EkaL (KittyX FPS). MFG Super Motion: sdli1995. NVIDIA Streamline/DLSS, Intel XeSS, AMD FSR.
 - **Música de abertura:** faixa `GENKAR` (`bin\assets\genkar.mp3`), adicionada a pedido do autor do tema; os direitos são dos respectivos donos.
+- **Ideias de usabilidade da v1.2.0:** launcher do **larp-more-better v0.6.3** (busca de opções, verificação do PC, detecção do display real, backup de configurações e log de erros), reescritas em WPF no tema roxo do Gengar Peek.
 
 Este repositório contém **apenas o tema alternativo do launcher** — nenhum binário de jogo, shader ou núcleo de geração de quadros é redistribuído aqui; esses arquivos continuam vindo do pacote base do StivenLVDK.
 

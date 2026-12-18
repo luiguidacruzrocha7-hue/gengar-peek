@@ -98,6 +98,27 @@ $musicBlock = $musicBlock.Replace("`r`n", "`n")
 $t = $t.Replace($loadLine + "`n" + '$ui = @{}', $musicBlock)
 if (-not $t.Contains('$music = New-Object Windows.Media.Playback.MediaPlayer')) { throw 'music block was not inserted' }
 
+# 6) v1.2: melhorias inspiradas no larp-more-better v0.6.3 (log de erros, busca nos graficos,
+#    resolucao nativa pela tela real, verificacao do PC, backup antes de restaurar).
+#    Os pares ficam em tools\gengar-v12.pairs.txt (ancoras exatas do script ja com rebrand/paleta/musica).
+$pairsFile = Join-Path $PSScriptRoot 'gengar-v12.pairs.txt'
+if (-not (Test-Path -LiteralPath $pairsFile)) { throw "missing $pairsFile" }
+$t = $t.Replace("`r`n", "`n")
+$rawPairs = [IO.File]::ReadAllText($pairsFile, [Text.Encoding]::UTF8).Replace("`r`n", "`n")
+$pairs = @(); $cur = $null; $buf = $null
+foreach ($line in ($rawPairs -split "`n")) {
+    if ($line -match '^###PAIR OLD (\d+)$') { $cur = @{ N = [int]$Matches[1]; Old = $null; New = $null }; $buf = New-Object System.Collections.Generic.List[string]; continue }
+    if ($line -match '^###PAIR NEW (\d+)$') { $cur.Old = ($buf -join "`n"); $buf = New-Object System.Collections.Generic.List[string]; continue }
+    if ($line -match '^###PAIR END (\d+)$') { $cur.New = ($buf -join "`n"); $pairs += $cur; $buf = $null; continue }
+    if ($null -ne $buf) { $buf.Add($line) }
+}
+foreach ($p in $pairs) {
+    $count = ([regex]::Matches($t, [regex]::Escape($p.Old))).Count
+    if ($count -ne 1) { throw "v1.2 pair $($p.N): expected 1 match, found $count" }
+    $t = $t.Replace($p.Old, $p.New)
+}
+Write-Host "applied $($pairs.Count) v1.2 pairs"
+
 [IO.File]::WriteAllText($dst, $t, (New-Object System.Text.UTF8Encoding($true)))
 Write-Host "wrote $dst ($($t.Length) chars)"
 

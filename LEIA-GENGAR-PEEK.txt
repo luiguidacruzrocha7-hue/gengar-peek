@@ -1,10 +1,11 @@
-GENGAR PEEK v1.1.0 - LAUNCHER ROXO PARA STIVENLVDK v3.9
+GENGAR PEEK v1.2.0 - LAUNCHER ROXO PARA STIVENLVDK v3.9
 ============================================================
 
 O que e: o launcher do StivenLVDK com visual roxo personalizado (tema
 Gengar), mascote Haunter e musica de abertura.
 Faz tudo o que o launcher original faz: Jogar, Graficos Avancados, Saves,
 Correcoes, Orientacoes, Sobre, Restaurar padrao, deteccao de placa e avisos.
+A v1.2.0 traz melhorias inspiradas no launcher do larp-more-better v0.6.3.
 
 COMO INSTALAR
   1. Tenha o StivenLVDK v3.9 extraido numa pasta (o pacote base esta em
@@ -26,6 +27,24 @@ ARQUIVOS DESTE ZIP
   bin\assets\gengar-peek-exe.cs   fonte do atalho nativo
   LEIA-GENGAR-PEEK.txt            este arquivo
   LICENSE.txt                     GPL-3.0
+
+NOVIDADES DA v1.2.0
+  - Busca nos Graficos Avancados: caixa de busca (Ctrl+F; Esc limpa) que
+    procura em todas as categorias por nome, chave, descricao ou valor,
+    sem diferenciar maiusculas nem acentos. Mostra a categoria de cada
+    resultado e o contador; sem resultado, sugere termos.
+  - Resolucao nativa marcada: le a resolucao e os Hz reais da tela e mostra
+    "Sua tela agora: 2560x1440 - 180 Hz" na aba Video e tela, com o selo
+    "SUA TELA - 180 Hz" no botao da resolucao nativa.
+  - Verificacao do PC na aba Jogar: placa de video, Agendamento de GPU,
+    arquivo de paginacao, RivaTuner e pasta do jogo, com botao "Verificar
+    de novo". Atualiza sozinha ao trocar a pasta do jogo.
+  - Restaurar padrao mais seguro: pede confirmacao e guarda backup dos
+    arquivos atuais em data\7952987A\backups\restore-AAAAMMDD-HHMMSS\
+    antes de sobrescrever.
+  - Erros nao derrubam o launcher: ficam registrados em
+    logs\launcher-error.txt (data, hora e origem); erro em um clique vira
+    aviso na barra de status e erro fatal mostra mensagem amigavel.
 
 MUSICA
   A faixa genkar.mp3 comeca quando o menu abre, em loop, com volume em 10%.
