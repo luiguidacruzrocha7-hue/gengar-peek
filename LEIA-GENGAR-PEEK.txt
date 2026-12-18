@@ -1,0 +1,45 @@
+GENGAR PEEK v1.0.0 - LAUNCHER ROXO PARA STIVENLVDK v3.9
+============================================================
+
+O que e: o launcher do StivenLVDK com visual roxo personalizado (tema Gengar).
+Faz tudo o que o launcher original faz: Jogar, Graficos Avancados, Saves,
+Correcoes, Orientacoes, Sobre, Restaurar padrao, deteccao de placa e avisos.
+
+COMO INSTALAR
+  1. Tenha o StivenLVDK v3.9 extraido numa pasta (o pacote base esta em
+     https://github.com/Stiven0101/StivenLVDK/releases/latest).
+  2. Extraia o conteudo deste zip DENTRO dessa pasta, mandando substituir
+     os arquivos quando perguntar.
+  3. Abra "Gengar Peek.exe".
+
+O "StivenLVDK Launcher.exe" original nao e alterado. Os dois convivem na
+mesma pasta, usam o mesmo game-dir.txt, o mesmo bin\launcher.json e o mesmo
+data\7952987A\settings.ini. Pode abrir por qualquer um.
+
+ARQUIVOS DESTE ZIP
+  Gengar Peek.exe                 atalho nativo (sem janela de console)
+  bin\gengar-peek.ps1             launcher WPF com o tema roxo
+  bin\assets\gengar-logo.png      arte do Gengar
+  bin\assets\gengar-icon.ico      icone do executavel
+  bin\assets\gengar-peek-exe.cs   fonte do atalho nativo
+  LEIA-GENGAR-PEEK.txt            este arquivo
+  LICENSE.txt                     GPL-3.0
+
+REQUISITOS
+  Windows 10 ou 11 com PowerShell 5.1 (o que ja vem no Windows) e o pacote
+  base StivenLVDK v3.9 instalado.
+
+PALETA
+  Fundo #0B0714  |  cartoes #151022 / #1B1429  |  linhas #2E2342
+  Destaque #A855F7  |  suave #D8B4FE  |  hover #C084FC
+  Texto #F2F2F5 / #B9AED6
+
+CREDITOS
+  StivenLVDK e o launcher original: Stiven Melo
+  https://github.com/Stiven0101/StivenLVDK
+  Larp (LarpCity), larp-amd (iceboerg00), VODKA (skuza) e demais creditos
+  estao nas abas "Sobre e creditos" do launcher e no README do repositorio.
+
+LICENCA
+  GPL-3.0 (veja LICENSE.txt). Este zip contem apenas o tema do launcher;
+  nenhum binario de jogo ou nucleo e redistribuido aqui.
