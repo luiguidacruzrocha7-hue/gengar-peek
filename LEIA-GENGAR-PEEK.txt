@@ -1,9 +1,12 @@
-GENGAR PEEK v1.4.0 - LAUNCHER ROXO PARA STIVENLVDK v3.9
+GENGAR PEEK v1.5.0 - LAUNCHER ROXO PARA STIVENLVDK v3.9
 ============================================================
 
-O que e: o launcher do StivenLVDK com visual roxo personalizado (tema
-Gengar), mascote Haunter, musica de abertura com controles de volume e
-play/stop e o cartao "FPS e sua tela" na aba Jogar.
+O que e: o launcher do StivenLVDK com visual roxo personalizado,
+redesenhado no estilo do launcher da Julia (barra superior com abas,
+titulos grandes, cartoes de borda fina, botoes em pilula, submenu lateral
+nos Graficos e rodape de status), mantendo a mesma paleta roxa. Traz o
+mascote Haunter, musica de abertura com controles de volume e play/stop e
+o cartao "FPS e sua tela" na aba Jogar.
 Faz tudo o que o launcher original faz: Jogar, Graficos Avancados, Saves,
 Correcoes, Orientacoes, Sobre, Restaurar padrao, deteccao de placa e avisos.
 A v1.2.0 trouxe melhorias inspiradas no launcher do larp-more-better v0.6.3.
@@ -28,6 +31,25 @@ ARQUIVOS DESTE ZIP
   bin\assets\gengar-peek-exe.cs   fonte do atalho nativo
   LEIA-GENGAR-PEEK.txt            este arquivo
   LICENSE.txt                     GPL-3.0
+
+NOVIDADES DA v1.5.0
+  - Tema visual novo no estilo do launcher da Julia, com as mesmas cores:
+    barra superior com logo/wordmark a esquerda, abas centralizadas
+    (Jogar, Graficos, Correcoes, Orientacoes, Sobre e Apoie) com
+    sublinhado roxo na ativa, chip de status e minimizar/fechar a direita;
+    titulos grandes com sobrancelha em roxo; cartoes de borda fina
+    arredondada; botoes em pilula (primario preenchido e secundario de
+    contorno); marca-d'agua discreta de listras diagonais no canto
+    inferior direito; janelas de boas-vindas e orientacao no mesmo estilo.
+  - Graficos Avancados: submenu de categorias virou lista lateral de
+    pilulas com destaque arredondado na categoria ativa. Com texto na
+    busca, o menu lateral e recolhido para a lista usar a largura toda.
+  - Rodape em duas faixas: a barra de acao traz o selo de status,
+    Restaurar padrao, Abrir pasta e JOGAR; a faixa fina abaixo mostra
+    versao, credito de fa, Servidor no Discord, controles de musica e os
+    atalhos Ctrl+F Buscar / Esc Limpar.
+  - Nada de comportamento removido: todos os recursos e otimizacoes da
+    v1.4.0 continuam iguais.
 
 NOVIDADES DA v1.4.0
   - Cartao "FPS e sua tela" na aba Jogar: mostra a resolucao e os Hz reais
@@ -54,8 +76,8 @@ NOVIDADES DA v1.4.0
     A checagem de atualizacao agora consulta as releases do Gengar Peek.
 
 NOVIDADES DA v1.3.0
-  - Controles de musica no trilho lateral, no quadro "Musica do launcher":
-    botao "Parar"/"Tocar" (pausa e retoma na hora) e botao de volume
+  - Controles de musica (hoje na faixa fina do rodape): botao
+    "Parar"/"Tocar" (pausa e retoma na hora) e botao de volume
     "Vol XX%" que cicla 10% -> 25% -> 50% -> 75% -> 100% -> Mudo.
   - O volume escolhido fica salvo em bin\launcher.json (music_volume) e
     volta na proxima abertura; na primeira vez o padrao e 10%.
@@ -80,9 +102,9 @@ NOVIDADES DA v1.2.0
 
 MUSICA
   A faixa genkar.mp3 comeca quando o menu abre, em loop, no volume salvo
-  (10% na primeira vez). Os botoes "Parar"/"Tocar" e "Vol XX%" no trilho
-  lateral controlam a musica. Se o arquivo nao existir, o launcher abre
-  normalmente, sem som.
+  (10% na primeira vez). Os botoes "Parar"/"Tocar" e "Vol XX%" na faixa
+  fina do rodape controlam a musica. Se o arquivo nao existir, o launcher
+  abre normalmente, sem som.
 
 REQUISITOS
   Windows 10 ou 11 com PowerShell 5.1 (o que ja vem no Windows) e o pacote

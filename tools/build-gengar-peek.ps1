@@ -103,10 +103,14 @@ if (-not $t.Contains('$music = New-Object Windows.Media.Playback.MediaPlayer')) 
 # 7) v1.3: controles de musica no trilho lateral (parar/tocar e volume, com volume salvo em bin\launcher.json).
 # 8) v1.4: cartao "FPS E SUA TELA" no Jogar (le tela/Hz e limite do jogo, mostra FPS efetivo e o botao
 #    "Ajustar para minha tela"), cache de INI/linhas de graficos, inicializacao adiada e medicao opcional
-#    (STIVENLARP_LAUNCHER_TIMING). Os pares ficam em tools\gengar-v12.pairs.txt, gengar-v13.pairs.txt
-#    e gengar-v14.pairs.txt (ancoras exatas na ordem).
+#    (STIVENLARP_LAUNCHER_TIMING).
+# 9) v1.5: tema novo no estilo do launcher da Julia (barra superior com abas e status, titulos grandes,
+#    cartoes de borda fina, botoes em pilula, submenu lateral nos Graficos, rodape com status/atalhos e
+#    listras diagonais discretas), mantendo a paleta roxa e todos os recursos.
+#    Os pares ficam em tools\gengar-v12.pairs.txt, gengar-v13.pairs.txt, gengar-v14.pairs.txt
+#    e gengar-v15.pairs.txt (ancoras exatas na ordem).
 $t = $t.Replace("`r`n", "`n")
-foreach ($pairsName in @('gengar-v12.pairs.txt', 'gengar-v13.pairs.txt', 'gengar-v14.pairs.txt')) {
+foreach ($pairsName in @('gengar-v12.pairs.txt', 'gengar-v13.pairs.txt', 'gengar-v14.pairs.txt', 'gengar-v15.pairs.txt')) {
     $pairsFile = Join-Path $PSScriptRoot $pairsName
     if (-not (Test-Path -LiteralPath $pairsFile)) { throw "missing $pairsFile" }
     $rawPairs = [IO.File]::ReadAllText($pairsFile, [Text.Encoding]::UTF8).Replace("`r`n", "`n")
