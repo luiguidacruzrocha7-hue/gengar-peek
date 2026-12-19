@@ -23,9 +23,16 @@ trap {
 $settingsIni = Join-Path $here 'data\7952987A\settings.ini'
 $sm86Ini     = Join-Path $bin 'sm86\dlssg_sm86.ini'
 $stateFile   = Join-Path $bin 'launcher.json'
-$appVersion  = '3.9'   # versao deste pacote: suba a cada Release (tag vX.Y no GitHub)
-$releasesUrl = 'https://github.com/Stiven0101/StivenLVDK/releases/latest'
+$appVersion  = '3.9'   # versao do pacote StivenLVDK que este launcher acompanha
+$gengarVersion = '1.4.0'   # versao do Gengar Peek (tag do GitHub)
+$releasesUrl = 'https://github.com/luiguidacruzrocha7-hue/gengar-peek/releases/latest'
 $discordUrl = 'https://discord.gg/ABzZbmVeUZ'   # ETAPA 98: convite que nao expira
+# v1.4: medida de inicializacao (so grava quando STIVENLARP_LAUNCHER_TIMING aponta um arquivo)
+$script:sw = [Diagnostics.Stopwatch]::StartNew()
+function Write-Timing([string]$stage) {
+    if (-not $env:STIVENLARP_LAUNCHER_TIMING) { return }
+    try { Add-Content -LiteralPath $env:STIVENLARP_LAUNCHER_TIMING -Value "$stage=$($script:sw.ElapsedMilliseconds)ms" -Encoding UTF8 } catch {}
+}
 
 $state = @{ console = 'S'; mode = 'dlss'; mult = '4x'; preset = 'A' }
 if (Test-Path $stateFile) {
@@ -473,6 +480,30 @@ if (Test-Path $stateFile) {
             </Border>
           </Grid>
 
+          <!-- v1.4: entende o FPS: limite do jogo x geracao de quadros x Hz da tela -->
+          <Border Style="{StaticResource Panel}" Padding="18,14,14,14">
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <StackPanel Margin="0,0,16,0">
+                <WrapPanel Margin="0,0,0,8">
+                  <TextBlock Style="{StaticResource Section}" Margin="0,0,10,0" Text="FPS E SUA TELA"/>
+                  <Border x:Name="FpsTag" Style="{StaticResource Badge}" Margin="0,0,0,8" Visibility="Collapsed"><TextBlock x:Name="FpsTagText" Text="APROVEITA A TELA" FontSize="9.5" FontWeight="Bold" Foreground="#0B0714"/></Border>
+                </WrapPanel>
+                <StackPanel x:Name="FpsRows"><TextBlock Text="Lendo o limite e a tela..." FontSize="12.5" Foreground="#8D82A8"/></StackPanel>
+                <TextBlock x:Name="FpsHint" Style="{StaticResource Hint}" Margin="0,8,0,0" TextWrapping="Wrap"/>
+              </StackPanel>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <Button x:Name="BtnFpsAuto" Style="{StaticResource Btn}" FontSize="12.5" ToolTip="Escolhe o limite e o multiplicador que mais se aproximam do Hz real do monitor">
+                  <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#x26A1;" Foreground="#D8B4FE" FontSize="12" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <TextBlock Text="Ajustar para minha tela" FontWeight="SemiBold" Foreground="#D8B4FE"/>
+                  </StackPanel>
+                </Button>
+                <TextBlock Style="{StaticResource Hint}" FontSize="11" HorizontalAlignment="Center" Margin="0,6,0,0" Text="usa o Hz real do monitor"/>
+              </StackPanel>
+            </Grid>
+          </Border>
+
           <!-- pasta do jogo -->
           <Border Style="{StaticResource Panel}" Padding="18,14,14,14">
             <Grid>
@@ -491,7 +522,7 @@ if (Test-Path $stateFile) {
               <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
               <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
                 <TextBlock Style="{StaticResource Section}" Margin="0,0,0,6" Text="VERIFICAÇÃO DO PC"/>
-                <StackPanel x:Name="PcCheckList"/>
+                <StackPanel x:Name="PcCheckList"><TextBlock Text="Verificando o PC..." FontSize="12.5" Foreground="#8D82A8"/></StackPanel>
               </StackPanel>
               <Button x:Name="BtnPcCheck" Grid.Column="1" Style="{StaticResource Btn}" Content="Verificar de novo" FontSize="12.5" VerticalAlignment="Top"/>
             </Grid>
@@ -503,7 +534,7 @@ if (Test-Path $stateFile) {
               <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
               <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
                 <TextBlock Style="{StaticResource Section}" Margin="0,0,0,4" Text="SAVES"/>
-                <TextBlock x:Name="SaveText" FontSize="13" Foreground="#F2F2F5" TextWrapping="Wrap"/>
+                <TextBlock x:Name="SaveText" FontSize="13" Foreground="#F2F2F5" TextWrapping="Wrap" Text="Procurando jogos salvos..."/>
                 <TextBlock Style="{StaticResource Hint}" FontSize="12" Text="Importar traz o save de outra pasta do Gengar Peek, StivenLarp, Larp ou VODKA. O save atual vira backup antes."/>
               </StackPanel>
               <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
@@ -558,7 +589,7 @@ if (Test-Path $stateFile) {
               <TextBlock Style="{StaticResource Section}" Text="1. ARQUIVO DE PAGINAÇÃO NO DISCO LOCAL C: (O MAIS IMPORTANTE)"/>
               <TextBlock Style="{StaticResource Hint}" FontSize="13.5" Margin="0,0,0,6" Text="O jogo usa muita memória. Quando a RAM enche, o Windows usa o arquivo de paginação no lugar dela. Se ele estiver num HD comum ou em outro disco, o jogo congela e engasga."/>
               <TextBlock Style="{StaticResource Hint}" FontSize="13.5" Margin="0,0,0,6" Text="Altamente recomendado: deixe o arquivo de paginação só no Disco Local C:, de preferência num SSD NVMe, o mesmo do jogo. Deixe uns 40 GB livres no C:."/>
-              <TextBlock x:Name="GuidePagefile" Style="{StaticResource Hint}" FontSize="13.5" Foreground="#D8B4FE" Margin="0,2,0,10" TextWrapping="Wrap"/>
+              <TextBlock x:Name="GuidePagefile" Style="{StaticResource Hint}" FontSize="13.5" Foreground="#D8B4FE" Margin="0,2,0,10" TextWrapping="Wrap" Text="Lendo o arquivo de paginação..."/>
               <TextBlock Style="{StaticResource Section}" Margin="0,4,0,8" Text="COMO TROCAR"/>
               <TextBlock Style="{StaticResource Hint}" FontSize="13.5" Margin="0,0,0,4" Text="1.  Aperte Win + R, digite sysdm.cpl e aperte Enter."/>
               <TextBlock Style="{StaticResource Hint}" FontSize="13.5" Margin="0,0,0,4" Text="2.  Na aba Avançado, em Desempenho, clique em Configurações."/>
@@ -855,7 +886,7 @@ if (Test-Path $stateFile) {
         <StackPanel>
           <TextBlock FontSize="26" FontWeight="Black" HorizontalAlignment="Center"><Run Text="Antes de jogar" Foreground="#F2F2F5"/></TextBlock>
           <TextBlock Style="{StaticResource Hint}" FontSize="14" TextAlignment="Center" Margin="0,10,0,14" TextWrapping="Wrap" Text="É altamente recomendado deixar o arquivo de paginação do Windows no Disco Local C:, de preferência num SSD NVMe, junto com o jogo. Sem isso o jogo pode congelar e engasgar quando a memória RAM enche."/>
-          <TextBlock x:Name="GuidePagefilePop" Style="{StaticResource Hint}" FontSize="13.5" Foreground="#D8B4FE" TextAlignment="Center" Margin="0,0,0,14" TextWrapping="Wrap"/>
+          <TextBlock x:Name="GuidePagefilePop" Style="{StaticResource Hint}" FontSize="13.5" Foreground="#D8B4FE" TextAlignment="Center" Margin="0,0,0,14" TextWrapping="Wrap" Text="Lendo o arquivo de paginação..."/>
           <Border Background="#0F0A1A" BorderBrush="#33214F" BorderThickness="1" CornerRadius="8" Padding="16,12,16,8">
             <StackPanel>
               <TextBlock Style="{StaticResource Section}" Margin="0,0,0,8" Text="COMO TROCAR"/>
@@ -882,6 +913,7 @@ if (Test-Path $stateFile) {
 '@
 
 $win = [Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader $xaml))
+Write-Timing 'xaml'
 # Musica de abertura: bin\assets\genkar.mp3 em loop, volume padrao em 10%, pelo MediaPlayer do Windows (WinRT).
 # v1.3: botoes no trilho lateral para parar/tocar e mudar o volume; o volume escolhido fica em bin\launcher.json (music_volume).
 $music = $null
@@ -1121,6 +1153,126 @@ if ($gpuUnsupported) {
 function Get-Mode { if ($ui.ModeDlss.IsChecked) { 'dlss' } elseif ($ui.ModeNative.IsChecked) { 'native' } elseif ($ui.ModeFsr.IsChecked) { 'fsr' } elseif ($ui.ModeXess.IsChecked) { 'xess' } else { 'mvfg' } }
 function Get-Mult { ($multButtons | Where-Object { $_.IsChecked } | Select-Object -First 1).Tag }
 
+# v1.4: le o limite de FPS e o multiplicador e explica o FPS efetivo (base x geracao, limitado pelo Hz da tela)
+function Get-FpsInfo {
+    $info = @{ Base = 60; BaseLabel = 'padrão do jogo (~60 FPS)'; BaseKnown = $false; FgOn = (-not $ui.FgOff.IsChecked); Mult = 1; MultTag = ''; Hz = 0; Eff = 60 }
+    try {
+        if (Get-Command Read-IniValues -ErrorAction SilentlyContinue) {
+            $vals = Read-IniValues $settingsIni
+            $fr = [string]$vals['picture|frame_rate']
+            if ($fr -match '^\d+$') { $info.Base = [int]$fr; $info.BaseLabel = "$($info.Base) FPS"; $info.BaseKnown = $true }
+        }
+    } catch {}
+    if ($info.FgOn) {
+        $tag = [string](Get-Mult)
+        if ($tag -match '^(\d)x$') { $info.Mult = [int]$Matches[1]; $info.MultTag = $tag }
+    }
+    if ($script:displayMode -and $script:displayMode.Hz -gt 0) { $info.Hz = [int]$script:displayMode.Hz }
+    $info.Eff = $info.Base * $info.Mult
+    $info
+}
+function Add-FpsRow([string]$label, [string]$value, [string]$tone) {
+    $panel = $win.FindName('FpsRows'); if (-not $panel) { return }
+    $g = New-Object Windows.Controls.Grid
+    $c0 = New-Object Windows.Controls.ColumnDefinition; $c0.Width = '92'
+    $c1 = New-Object Windows.Controls.ColumnDefinition; $c1.Width = '*'
+    $g.ColumnDefinitions.Add($c0); $g.ColumnDefinitions.Add($c1)
+    $l = New-Object Windows.Controls.TextBlock -Property @{ Text = $label.ToUpperInvariant(); FontSize = 10.5; FontWeight = 'Bold'; Foreground = '#8D82A8'; VerticalAlignment = 'Center'; Margin = '0,1,0,1' }
+    $v = New-Object Windows.Controls.TextBlock -Property @{ Text = $value; FontSize = 13; FontWeight = 'SemiBold'; Foreground = $(if ($tone -eq 'warn') { '#FCD34D' } elseif ($tone -eq 'ok') { '#D8B4FE' } elseif ($tone -eq 'muted') { '#B9AED6' } else { '#F2F2F5' }); TextWrapping = 'Wrap'; VerticalAlignment = 'Center'; Margin = '0,1,0,1' }
+    [Windows.Controls.Grid]::SetColumn($v, 1)
+    [void]$g.Children.Add($l); [void]$g.Children.Add($v)
+    [void]$panel.Children.Add($g)
+}
+function Set-FpsTag([string]$text, [string]$color) {
+    $tag = $win.FindName('FpsTag'); $t = $win.FindName('FpsTagText')
+    if (-not $tag -or -not $t) { return }
+    if (-not $text) { $tag.Visibility = 'Collapsed'; return }
+    $t.Text = $text; $tag.Background = $color; $tag.Visibility = 'Visible'
+}
+function Update-FpsCard {
+    if (-not (Get-Command Read-IniValues -ErrorAction SilentlyContinue)) { return }
+    $panel = $win.FindName('FpsRows'); if (-not $panel) { return }
+    $panel.Children.Clear()
+    $i = Get-FpsInfo
+    $hz = $i.Hz
+    $modeName = switch (Get-Mode) { 'dlss' { 'MFG Super Motion' } 'native' { 'DLSS FG nativo' } 'fsr' { 'FSR 3 FG' } 'xess' { 'XeSS FG' } default { 'MVFG' } }
+    if ($script:displayMode) { Add-FpsRow 'Sua tela' "$($script:displayMode.Key) · $hz Hz" 'ok' }
+    else { Add-FpsRow 'Sua tela' 'não identificada (usando 60 Hz de referência)' 'muted'; if ($hz -le 0) { $hz = 60 } }
+    Add-FpsRow 'Limite do jogo' $(if ($i.BaseKnown) { "$($i.Base) FPS" } else { 'padrão do jogo (~60 FPS)' }) $(if ($i.BaseKnown) { 'ok' } else { 'muted' })
+    Add-FpsRow 'Geração' $(if ($i.FgOn) { "$($i.Mult)x · $modeName" } else { 'desligada' }) $(if ($i.FgOn) { 'ok' } else { 'muted' })
+    $effTone = 'ok'; $effText = ''
+    if (-not $i.FgOn) {
+        $effText = "$($i.Base) FPS reais"
+        if ($hz -gt 0 -and $i.Base -lt $hz) { $effTone = 'warn' }
+    } elseif ($hz -gt 0 -and $i.Eff -gt $hz) {
+        $effText = "$($i.Base) × $($i.Mult) = $($i.Eff) FPS → a tela mostra $hz Hz"
+        $effTone = 'warn'
+    } else {
+        $effText = "$($i.Base) × $($i.Mult) = $($i.Eff) FPS"
+    }
+    Add-FpsRow 'FPS efetivo' $effText $effTone
+    $hint = ''; $tagText = ''; $tagColor = '#A855F7'
+    if (-not $script:displayMode) {
+        $hint = 'Não consegui ler o Hz do monitor; a conta usa 60 Hz como referência.'
+        $tagText = 'TELA NÃO LIDA'; $tagColor = '#6E3BC0'
+    } elseif (-not $i.FgOn) {
+        if ($i.Base -ge $hz - 1) { $hint = 'Geração desligada: o jogo roda no limite e a tela acompanha. A latência é a menor possível.'; $tagText = 'SEM GERAÇÃO' }
+        else { $hint = "Geração desligada: o jogo fica em $($i.Base) FPS numa tela de $hz Hz. Ligue a geração para aproveitar a tela."; $tagText = 'SOBRA TELA'; $tagColor = '#6E3BC0' }
+    } elseif ($i.Eff -gt $hz) {
+        $hint = "$($i.Base) × $($i.Mult) = $($i.Eff) FPS, mas a tela mostra $hz Hz: $($i.Eff - $hz) FPS são descartados. Baixe o multiplicador ou o limite."
+        $tagText = 'FPS DESPERDIÇADO'; $tagColor = '#F59E0B'
+    } elseif ([math]::Abs($i.Eff - $hz) -le [math]::Max(3, [int]($hz * 0.03))) {
+        $hint = "Aproveita a tela: $($i.Base) × $($i.Mult) = $($i.Eff) FPS, praticamente os $hz Hz do monitor."
+        $tagText = 'APROVEITA A TELA'
+    } else {
+        $gap = $hz - $i.Eff
+        $hint = "Sobra tela: $($i.Base) × $($i.Mult) = $($i.Eff) FPS numa tela de $hz Hz (faltam $gap). Suba o multiplicador ou o limite."
+        $tagText = 'SOBRA TELA'; $tagColor = '#6E3BC0'
+    }
+    $win.FindName('FpsHint').Text = $hint
+    Set-FpsTag $tagText $tagColor
+}
+# v1.4: melhor combinacao de limite x multiplicador que nao passa do Hz da tela (menos quadros gerados = imagem mais limpa)
+function Get-FpsPlan([int]$hz) {
+    if ($hz -le 0) { $hz = 60 }
+    $bases = @(20, 30, 40, 60)
+    $mults = @(2, 3, 4, 5, 6)
+    $mode = Get-Mode
+    if ($mode -in 'fsr', 'xess') { $mults = @(2) }
+    elseif ($mode -eq 'native' -and -not $gpu.Rtx50) { $mults = @(2) }
+    elseif ($mode -eq 'native' -and $gpu.Rtx50 -and $gpu.Driver -gt 0 -and $gpu.Driver -lt 59597) { $mults = @(2, 3, 4) }
+    $best = $null
+    foreach ($b in $bases) {
+        if ($b -le $hz -and (-not $best -or $b -gt $best.Product -or ($b -eq $best.Product -and $best.Mult -gt 1))) { $best = @{ Base = $b; Mult = 1; Product = $b } }
+        foreach ($m in $mults) {
+            $p = $b * $m
+            if ($p -gt $hz) { continue }
+            if (-not $best -or $p -gt $best.Product -or ($p -eq $best.Product -and ($m -lt $best.Mult -or ($m -eq $best.Mult -and $b -gt $best.Base)))) {
+                $best = @{ Base = $b; Mult = $m; Product = $p }
+            }
+        }
+    }
+    if (-not $best) { $best = @{ Base = 20; Mult = 1; Product = 20 } }
+    $best
+}
+$win.FindName('BtnFpsAuto').Add_Click({
+    $hz = if ($script:displayMode -and $script:displayMode.Hz -gt 0) { [int]$script:displayMode.Hz } else { 60 }
+    $plan = Get-FpsPlan $hz
+    try {
+        if ($plan.Mult -le 1) { $ui.FgOff.IsChecked = $true }
+        else {
+            $ui.FgOn.IsChecked = $true
+            $mb = $multButtons | Where-Object { $_.Tag -eq "$($plan.Mult)x" } | Select-Object -First 1
+            if ($mb) { $mb.IsChecked = $true }
+        }
+        Set-IniValue $settingsIni 'frame_rate' ([string]$plan.Base) ' = '
+        Update-Ui
+        Update-FpsCard
+        if ($win.FindName('NavGraphics').IsChecked) { Update-GraphicsPage }
+        $ui.Status.Text = "Ajustado para a sua tela: limite $($plan.Base) FPS × $($plan.Mult)x = $($plan.Product) FPS (tela de $hz Hz)."
+    } catch { $ui.Status.Text = "Não deu para ajustar o FPS: $($_.Exception.Message)" }
+})
+
 function Update-Ui {
     $mode = Get-Mode
     $ui.PresetBox.IsEnabled = ($mode -eq 'dlss')
@@ -1139,7 +1291,7 @@ function Update-Ui {
     # ETAPA 104: desligada, o gerador e o multiplicador ficam guardados, so apagados
     $fgOn = -not $ui.FgOff.IsChecked
     $ui.GenBox.IsEnabled = $fgOn; $ui.MultPanel.IsEnabled = $fgOn
-    if (-not $fgOn) { $ui.MultHint.Text = 'Geração de quadros desligada: só os quadros reais do jogo, com a menor latência.'; return }
+    if (-not $fgOn) { $ui.MultHint.Text = 'Geração de quadros desligada: só os quadros reais do jogo, com a menor latência.'; Update-FpsCard; return }
     $ui.MultHint.Text = switch ($mode) {
         'fsr'  { 'O FSR gera só 1 quadro a cada quadro do jogo: fica em 2x.' }
         'xess' { 'O XeSS fica em 2x nas placas AMD: é o limite da própria Intel. Para 3x a 6x, use o MVFG.' }
@@ -1147,6 +1299,7 @@ function Update-Ui {
         'dlss' { 'Até 6x no MFG Super Motion. Quanto menos, mais limpa a imagem gerada e menor a latência.' }
         default { 'Até 6x no MVFG. Quanto menos, mais limpa a imagem gerada e menor a latência.' }
     }
+    Update-FpsCard
 }
 
 # estado inicial
@@ -1163,8 +1316,10 @@ if ($state.console -eq 'X') { $ui.ConX.IsChecked = $true } else { $ui.ConS.IsChe
 ($multButtons | Where-Object { $_.Tag -eq $state.mult } | Select-Object -First 1 | ForEach-Object { $_.IsChecked = $true })
 if (-not (Get-Mult)) { $multButtons[2].IsChecked = $true }   # 4x, o recomendado
 foreach ($r in @($ui.ModeDlss, $ui.ModeNative, $ui.ModeMvfg, $ui.ModeXess, $ui.ModeFsr, $ui.FgOn, $ui.FgOff)) { $r.Add_Checked({ Update-Ui }) }
+foreach ($b in $multButtons) { $b.Add_Checked({ Update-FpsCard }) }
 if ($state.fg -eq 'off') { $ui.FgOff.IsChecked = $true }   # ETAPA 104
 Update-Ui
+Write-Timing 'ui'
 Show-GameDir
 if ($env:STIVENLARP_LAUNCHER_PAGE -eq 'fixes') { $win.FindName('NavFixes').IsChecked = $true }   # so para conferir o visual
 if ($env:STIVENLARP_LAUNCHER_PAGE -eq 'about') { $win.FindName('NavAbout').IsChecked = $true }   # so para conferir o visual
@@ -1175,18 +1330,24 @@ if ($env:STIVENLARP_LAUNCHER_PAGE -eq 'pix') { $win.FindName('NavSupport').IsChe
 if ($env:STIVENLARP_LAUNCHER_FORCE_WELCOME) { $ui.Welcome.Visibility = 'Visible' }   # so para conferir o visual
 
 # ETAPA 66: orientacao do arquivo de paginacao. A janela so aparece na primeira vez; depois fica na aba Orientacoes.
-function Get-PagefileText {
+# v1.4: uma consulta so ao Windows serve para o aviso da aba Orientacoes e para a verificacao do PC
+$script:pagefileDrives = $null
+function Get-PagefileDrives {
+    if ($null -ne $script:pagefileDrives) { return $script:pagefileDrives }
     try {
-        $use = @(Get-CimInstance Win32_PageFileUsage -ErrorAction Stop | ForEach-Object { $_.Name.Substring(0, 2).ToUpper() } | Sort-Object -Unique)
-        if ($use.Count -eq 0) { return 'No seu PC: o arquivo de paginação está desligado. Ligue no C: seguindo os passos abaixo.' }
-        $drv = $use -join ', '
-        if ($use.Count -eq 1 -and $use[0] -eq 'C:') { return 'No seu PC: o arquivo de paginação já está só no C:. Tudo certo.' }
-        if ($use -contains 'C:') { return "No seu PC: o arquivo de paginação está em $drv. O ideal é deixar só no C:." }
-        return "No seu PC: o arquivo de paginação está em $drv, fora do C:. Recomendado trocar seguindo os passos abaixo."
-    } catch { return '' }
+        $script:pagefileDrives = @(Get-CimInstance Win32_PageFileUsage -ErrorAction Stop | ForEach-Object { $_.Name.Substring(0, 2).ToUpper() } | Sort-Object -Unique)
+        return $script:pagefileDrives
+    } catch { return $null }
 }
-$pfText = Get-PagefileText
-$win.FindName('GuidePagefile').Text = $pfText; $win.FindName('GuidePagefilePop').Text = $pfText
+function Get-PagefileText {
+    $use = Get-PagefileDrives
+    if ($null -eq $use) { return '' }
+    if ($use.Count -eq 0) { return 'No seu PC: o arquivo de paginação está desligado. Ligue no C: seguindo os passos abaixo.' }
+    $drv = $use -join ', '
+    if ($use.Count -eq 1 -and $use[0] -eq 'C:') { return 'No seu PC: o arquivo de paginação já está só no C:. Tudo certo.' }
+    if ($use -contains 'C:') { return "No seu PC: o arquivo de paginação está em $drv. O ideal é deixar só no C:." }
+    return "No seu PC: o arquivo de paginação está em $drv, fora do C:. Recomendado trocar seguindo os passos abaixo."
+}
 $guide = $win.FindName('Guide')
 if (-not $state.guide_seen) { $guide.Visibility = 'Visible' }
 if ($env:STIVENLARP_LAUNCHER_SNAPSHOT) { $guide.Visibility = $(if ($env:STIVENLARP_LAUNCHER_FORCE_GUIDE) { 'Visible' } else { 'Collapsed' }) }   # so para conferir o visual
@@ -1205,6 +1366,7 @@ function Set-IniValue([string]$path, [string]$key, [string]$value, [string]$sep)
     if (-not [regex]::IsMatch($text, $pattern)) { throw "$key não encontrado em $path" }
     $text = [regex]::Replace($text, $pattern, "$key$sep$value")
     [IO.File]::WriteAllText($path, $text)
+    try { $script:iniCache.Remove($path) } catch {}
 }
 
 function Test-GameOpen { [bool](Get-Process vodka, vodka-gtx16, larp -ErrorAction SilentlyContinue) }
@@ -1222,13 +1384,23 @@ $valueNames = @{ 'default' = 'padrão do jogo'; 'off' = 'desligado'; 'on' = 'lig
 $vodkaOnly = 'aim_vignette', 'crowd_density', 'display_mode', 'draw_scale', 'ray_reconstruction', 'traffic_density', 'upscaler_sharpener'
 function Get-ValueName([string]$v) { if ($valueNames.ContainsKey($v)) { $valueNames[$v] } else { $v } }
 
+# v1.4: leitura do INI com cache (o mesmo arquivo so e lido de novo se mudar no disco)
+$script:iniCache = @{}
+$script:iniReads = 0
+$script:iniHits = 0
 function Read-IniValues([string]$path) {
+    $fi = Get-Item -LiteralPath $path -ErrorAction SilentlyContinue
+    if (-not $fi) { return @{} }
+    $stamp = "$($fi.LastWriteTimeUtc.Ticks)|$($fi.Length)"
+    $cached = $script:iniCache[$path]
+    if ($cached -and $cached.Stamp -eq $stamp) { $script:iniHits++; return $cached.Values }
+    $script:iniReads++
     $out = @{}; $sec = ''
-    if (-not (Test-Path $path)) { return $out }
     foreach ($line in [IO.File]::ReadAllLines($path)) {
         if ($line -match '^\s*\[([^\]]+)\]') { $sec = $Matches[1].Trim(); continue }
         if ($line -match '^\s*([A-Za-z0-9_]+)\s*=\s*(.*?)\s*$') { $out["$sec|$($Matches[1])"] = $Matches[2] }
     }
+    $script:iniCache[$path] = @{ Stamp = $stamp; Values = $out }
     $out
 }
 
@@ -1248,6 +1420,7 @@ function Set-IniKey([string]$path, [string]$section, [string]$key, [string]$valu
         else { $lines.Insert($secEnd + 1, ''); $lines.Insert($secEnd + 2, "$key = $value") }
     }
     [IO.File]::WriteAllText($path, (($lines -join "`r`n") + "`r`n"))
+    try { $script:iniCache.Remove($path) } catch {}
 }
 
 # ETAPA 45: cada opcao numa categoria (a ordem da lista e a ordem na tela)
@@ -1321,10 +1494,14 @@ public static class GengarDisplay {
     } catch {}
     return $null
 }
-$script:displayMode = Get-DisplayMode
-if ($env:STIVENLARP_LAUNCHER_SNAPSHOT -and $env:STIVENLARP_LAUNCHER_FAKE_SCREEN) {   # so para conferir o visual
-    $p = $env:STIVENLARP_LAUNCHER_FAKE_SCREEN -split 'x'
-    if ($p.Count -ge 2) { $script:displayMode = @{ Width = [int]$p[0]; Height = [int]$p[1]; Hz = $(if ($p.Count -ge 3) { [int]$p[2] } else { 60 }); Key = "$($p[0])x$($p[1])" } }
+# v1.4: a tela e lida depois da primeira pintura (nao atrasa mais a abertura da janela)
+$script:displayMode = $null
+function Update-DisplayMode {
+    $script:displayMode = Get-DisplayMode
+    if ($env:STIVENLARP_LAUNCHER_SNAPSHOT -and $env:STIVENLARP_LAUNCHER_FAKE_SCREEN) {   # so para conferir o visual
+        $p = $env:STIVENLARP_LAUNCHER_FAKE_SCREEN -split 'x'
+        if ($p.Count -ge 2) { $script:displayMode = @{ Width = [int]$p[0]; Height = [int]$p[1]; Hz = $(if ($p.Count -ge 3) { [int]$p[2] } else { 60 }); Key = "$($p[0])x$($p[1])" } }
+    }
 }
 # v1.2: busca sem diferenciar maiusculas nem acentos ("resolucao" acha "Resolução")
 function ConvertTo-SearchText([string]$s) {
@@ -1364,6 +1541,24 @@ $win.Add_PreviewKeyDown({
         $e.Handled = $true
     }
 })
+# v1.4: as opcoes do graficos-avancados.txt sao lidas e classificadas uma vez (a busca so filtra a lista pronta)
+$script:graphicsRows = $null
+$script:graphicsRowBuilds = 0
+function Get-GraphicsRows {
+    if ($null -ne $script:graphicsRows) { return $script:graphicsRows }
+    $script:graphicsRowBuilds++
+    $rows = New-Object System.Collections.Generic.List[object]
+    if (Test-Path $graphicsFile) {
+        foreach ($line in [IO.File]::ReadAllLines($graphicsFile, [Text.Encoding]::UTF8)) {
+            $f = $line -split '\|', 5; if ($f.Count -lt 5) { continue }
+            $catId = Get-GraphicsCategory $f[1]
+            $rowCat = $graphicsCategories | Where-Object { $_[0] -eq $catId } | Select-Object -First 1
+            $rows.Add([pscustomobject]@{ Sec = $f[0]; Key = $f[1]; Label = $f[2]; Choices = $f[3]; About = $f[4]; CatId = $catId; CatName = $(if ($rowCat) { $rowCat[3] } else { '' }) })
+        }
+    }
+    $script:graphicsRows = $rows
+    $rows
+}
 function Update-GraphicsPage {
     # ETAPA 46: abas horizontais por categoria; a lista mostra so a aba escolhida
     # v1.2: com texto na busca, mostra de todas as categorias as opcoes que combinam (nome, chave, descricao ou valor)
@@ -1388,6 +1583,7 @@ function Update-GraphicsPage {
     $win.FindName('GraphicsScroll').ScrollToTop()
     if (-not (Test-Path $graphicsFile)) { $list.Children.Add((New-Object Windows.Controls.TextBlock -Property @{ Text = 'Falta o bin\graficos-avancados.txt.'; Foreground = '#FF6B6B' })) | Out-Null; return }
     $values = Read-IniValues $settingsIni
+    $rows = Get-GraphicsRows
     $cat = $graphicsCategories | Where-Object { $_[0] -eq $script:graphicsTab } | Select-Object -First 1
     if (-not $searching -and $cat -and $cat[2]) {
         $catDesc = $cat[2]
@@ -1395,17 +1591,15 @@ function Update-GraphicsPage {
         $list.Children.Add((New-Object Windows.Controls.TextBlock -Property @{ Text = $catDesc; FontSize = 12; Foreground = '#8D82A8'; Margin = '2,0,0,10'; TextWrapping = 'Wrap' })) | Out-Null
     }
     $shown = 0
-    foreach ($row in [IO.File]::ReadAllLines($graphicsFile, [Text.Encoding]::UTF8)) {
-        $f = $row -split '\|', 5; if ($f.Count -lt 5) { continue }
-        $catId = Get-GraphicsCategory $f[1]
+    foreach ($row in $rows) {
+        $catId = $row.CatId
         if (-not $searching -and $catId -ne $script:graphicsTab) { continue }
-        $sec, $key, $label, $choiceText, $about = $f
+        $sec = $row.Sec; $key = $row.Key; $label = $row.Label; $choiceText = $row.Choices; $about = $row.About
         if ($gpu.Amd -and $key -in $vodkaOnly) { continue }
         $opts = @('default') + @($choiceText -split ';' | Where-Object { $_ })
         $cur = $values["$sec|$key"]; if (-not $cur) { $cur = 'default' }
         if ($opts -notcontains $cur) { $opts += $cur }
-        $rowCat = $graphicsCategories | Where-Object { $_[0] -eq $catId } | Select-Object -First 1
-        $rowCatName = if ($rowCat) { $rowCat[3] } else { '' }
+        $rowCatName = $row.CatName
         if ($searching) {
             $hay = ConvertTo-SearchText "$label $key $about $($choiceText -replace ';', ' ') $(Get-ValueName $cur) $rowCatName"
             if ($hay.IndexOf($nq, [StringComparison]::Ordinal) -lt 0) { continue }
@@ -1500,6 +1694,7 @@ function Step-GraphicsValue($info, [int]$dir) {
         Set-IniKey $settingsIni $info.Sec $info.Key $v
         $info.Val.Text = Get-ValueName $v
         $info.Val.Foreground = $(if ($v -eq 'default') { '#B9AED6' } else { '#D8B4FE' })
+        Update-FpsCard
         $ui.Status.Text = "Salvo: $($info.Label) = $(Get-ValueName $v)"
     } catch { $ui.Status.Text = "Não deu para salvar: $($_.Exception.Message)" }
 }
@@ -1581,13 +1776,12 @@ function Add-PcRow([System.Windows.Controls.StackPanel]$panel, [bool]$ok, [strin
     [void]$panel.Children.Add($g)
 }
 function Get-PagefileCheck {
-    try {
-        $use = @(Get-CimInstance Win32_PageFileUsage -ErrorAction Stop | ForEach-Object { $_.Name.Substring(0, 2).ToUpper() } | Sort-Object -Unique)
-        if ($use.Count -eq 0) { return @($false, 'Arquivo de paginação: desligado — o recomendado é deixar no C:.') }
-        if ($use.Count -eq 1 -and $use[0] -eq 'C:') { return @($true, 'Arquivo de paginação: só no C: (recomendado).') }
-        if ($use -contains 'C:') { return @($false, "Arquivo de paginação: está em $($use -join ', ') — o ideal é deixar só no C:.") }
-        return @($false, "Arquivo de paginação: está em $($use -join ', '), fora do C: — recomendado trocar.")
-    } catch { return $null }
+    $use = Get-PagefileDrives
+    if ($null -eq $use) { return $null }
+    if ($use.Count -eq 0) { return @($false, 'Arquivo de paginação: desligado — o recomendado é deixar no C:.') }
+    if ($use.Count -eq 1 -and $use[0] -eq 'C:') { return @($true, 'Arquivo de paginação: só no C: (recomendado).') }
+    if ($use -contains 'C:') { return @($false, "Arquivo de paginação: está em $($use -join ', ') — o ideal é deixar só no C:.") }
+    return @($false, "Arquivo de paginação: está em $($use -join ', '), fora do C: — recomendado trocar.")
 }
 function Update-PcCheck {
     $panel = $win.FindName('PcCheckList'); if (-not $panel) { return }
@@ -1607,8 +1801,7 @@ function Update-PcCheck {
     $gd = Get-GameDir
     if ($gd) { Add-PcRow $panel $true "Pasta do jogo: $gd" } else { Add-PcRow $panel $false 'Pasta do jogo: ainda não escolhida.' }
 }
-$win.FindName('BtnPcCheck').Add_Click({ Update-PcCheck; $ui.Status.Text = 'Verificação do PC atualizada.' })
-Update-PcCheck
+$win.FindName('BtnPcCheck').Add_Click({ $script:pagefileDrives = $null; Update-PcCheck; $ui.Status.Text = 'Verificação do PC atualizada.' })
 
 $ui.BtnPlay.Add_Click({
     try {
@@ -1797,52 +1990,77 @@ $win.FindName('BtnSaveOpen').Add_Click({
     Start-Process explorer.exe $(if ($p) { $p.FullName } else { $saveRoot })
 })
 $win.FindName('BtnSaveImport').Add_Click({ Import-Save })
-Show-Saves
 
-# --- versao e aviso de versao nova (ETAPA 28) ---
-$win.FindName('VerRun').Text = " v$appVersion"
-function Test-Newer([string]$tag) { try { [version]($tag.Trim().TrimStart('v', 'V')) -gt [version]$appVersion } catch { $false } }
+# --- versao e aviso de versao nova (ETAPA 28; v1.4: olha as releases do proprio Gengar Peek) ---
+$win.FindName('VerRun').Text = " v$gengarVersion"
+function Test-Newer([string]$tag) { try { [version]($tag.Trim().TrimStart('v', 'V')) -gt [version]$gengarVersion } catch { $false } }
 function Show-Update([string]$tag) {
     $ui.UpdateBox.Tag = "Nova versão $tag disponível!"
 
     $ui.UpdateBox.Visibility = 'Visible'
 }
 $ui.UpdateBox.Add_Click({ Start-Process $releasesUrl })
-if ($env:STIVENLARP_LAUNCHER_FAKE_LATEST) {
-    # so para teste: finge que esta e a ultima versao no GitHub
-    if (Test-Newer $env:STIVENLARP_LAUNCHER_FAKE_LATEST) { Show-Update $env:STIVENLARP_LAUNCHER_FAKE_LATEST }
-} elseif (-not $env:STIVENLARP_LAUNCHER_SNAPSHOT) {
+function Start-UpdateCheck {
+    if ($env:STIVENLARP_LAUNCHER_FAKE_LATEST) {
+        # so para teste: finge que esta e a ultima versao no GitHub
+        if (Test-Newer $env:STIVENLARP_LAUNCHER_FAKE_LATEST) { Show-Update $env:STIVENLARP_LAUNCHER_FAKE_LATEST }
+        return
+    }
+    if ($env:STIVENLARP_LAUNCHER_SNAPSHOT) { return }
     # pergunta ao GitHub a ultima Release sem travar a janela; sem internet, nao mostra nada
-    $updPs = [powershell]::Create().AddScript({
+    $script:updPs = [powershell]::Create().AddScript({
         try {
             [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-            (Invoke-RestMethod 'https://api.github.com/repos/Stiven0101/StivenLVDK/releases/latest' `
-                -Headers @{ 'User-Agent' = 'StivenLVDK-Launcher' } -TimeoutSec 8).tag_name
+            (Invoke-RestMethod 'https://api.github.com/repos/luiguidacruzrocha7-hue/gengar-peek/releases/latest' `
+                -Headers @{ 'User-Agent' = 'Gengar-Peek-Launcher' } -TimeoutSec 8).tag_name
         } catch { $null }
     })
-    $updAsync = $updPs.BeginInvoke()
-    $updTimer = New-Object Windows.Threading.DispatcherTimer
-    $updTimer.Interval = [TimeSpan]::FromMilliseconds(400)
-    $updTimer.Add_Tick({
-        if (-not $updAsync.IsCompleted) { return }
-        $updTimer.Stop()
-        try { $tag = @($updPs.EndInvoke($updAsync))[0]; if ($tag -and (Test-Newer "$tag")) { Show-Update "$tag" } } catch {}
-        $updPs.Dispose()
+    $script:updAsync = $script:updPs.BeginInvoke()
+    $script:updTimer = New-Object Windows.Threading.DispatcherTimer
+    $script:updTimer.Interval = [TimeSpan]::FromMilliseconds(400)
+    $script:updTimer.Add_Tick({
+        if (-not $script:updAsync.IsCompleted) { return }
+        $script:updTimer.Stop()
+        try { $tag = @($script:updPs.EndInvoke($script:updAsync))[0]; if ($tag -and (Test-Newer "$tag")) { Show-Update "$tag" } } catch {}
+        $script:updPs.Dispose()
     })
-    $updTimer.Start()
+    $script:updTimer.Start()
 }
 
+
+# v1.4: trabalho pesado (tela, verificacao do PC, saves e aviso de versao) roda depois da primeira pintura
+function Initialize-Deferred {
+    if ($script:deferredDone) { return }
+    $script:deferredDone = $true
+    Write-Timing 'deferred-start'
+    Update-DisplayMode
+    Update-FpsCard
+    Update-PcCheck
+    Show-Saves
+    $pfText = Get-PagefileText
+    $win.FindName('GuidePagefile').Text = $pfText; $win.FindName('GuidePagefilePop').Text = $pfText
+    if ($win.FindName('NavGraphics').IsChecked) { Update-GraphicsPage }
+    Start-UpdateCheck
+    Write-Timing "deferred-end ini-reads=$($script:iniReads) ini-hits=$($script:iniHits) rows-built=$($script:graphicsRowBuilds)"
+}
+$win.Add_Loaded({
+    if ($env:STIVENLARP_LAUNCHER_SNAPSHOT) { return }
+    $win.Dispatcher.BeginInvoke([Action]{ Initialize-Deferred }, [Windows.Threading.DispatcherPriority]::Background) | Out-Null
+})
+$win.Add_ContentRendered({ Write-Timing 'first-paint' })
 
 if ($env:STIVENLARP_LAUNCHER_SEARCH) { $win.FindName('GraphicsSearch').Text = $env:STIVENLARP_LAUNCHER_SEARCH }   # so para conferir o visual
 if ($env:STIVENLARP_LAUNCHER_PAGE -eq 'graphics') { $win.FindName('NavGraphics').IsChecked = $true }   # so para conferir o visual
 if ($env:STIVENLARP_LAUNCHER_SNAPSHOT) {
     # so para conferir o visual: desenha a janela num PNG e sai, sem abrir nada
+    Initialize-Deferred
     $win.Show(); $win.UpdateLayout()
     $rtb = New-Object Windows.Media.Imaging.RenderTargetBitmap ([int]$win.ActualWidth), ([int]$win.ActualHeight), 96, 96, ([Windows.Media.PixelFormats]::Pbgra32)
     $rtb.Render($win)
     $enc = New-Object Windows.Media.Imaging.PngBitmapEncoder
     $enc.Frames.Add([Windows.Media.Imaging.BitmapFrame]::Create($rtb))
     $fs = [IO.File]::Create($env:STIVENLARP_LAUNCHER_SNAPSHOT); $enc.Save($fs); $fs.Close()
+    Write-Timing 'render'
     $win.Close(); return
 }
 $null = $win.ShowDialog()

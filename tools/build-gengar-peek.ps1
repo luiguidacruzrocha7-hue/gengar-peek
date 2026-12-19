@@ -101,9 +101,12 @@ if (-not $t.Contains('$music = New-Object Windows.Media.Playback.MediaPlayer')) 
 # 6) v1.2: melhorias inspiradas no larp-more-better v0.6.3 (log de erros, busca nos graficos,
 #    resolucao nativa pela tela real, verificacao do PC, backup antes de restaurar).
 # 7) v1.3: controles de musica no trilho lateral (parar/tocar e volume, com volume salvo em bin\launcher.json).
-#    Os pares ficam em tools\gengar-v12.pairs.txt e tools\gengar-v13.pairs.txt (ancoras exatas na ordem).
+# 8) v1.4: cartao "FPS E SUA TELA" no Jogar (le tela/Hz e limite do jogo, mostra FPS efetivo e o botao
+#    "Ajustar para minha tela"), cache de INI/linhas de graficos, inicializacao adiada e medicao opcional
+#    (STIVENLARP_LAUNCHER_TIMING). Os pares ficam em tools\gengar-v12.pairs.txt, gengar-v13.pairs.txt
+#    e gengar-v14.pairs.txt (ancoras exatas na ordem).
 $t = $t.Replace("`r`n", "`n")
-foreach ($pairsName in @('gengar-v12.pairs.txt', 'gengar-v13.pairs.txt')) {
+foreach ($pairsName in @('gengar-v12.pairs.txt', 'gengar-v13.pairs.txt', 'gengar-v14.pairs.txt')) {
     $pairsFile = Join-Path $PSScriptRoot $pairsName
     if (-not (Test-Path -LiteralPath $pairsFile)) { throw "missing $pairsFile" }
     $rawPairs = [IO.File]::ReadAllText($pairsFile, [Text.Encoding]::UTF8).Replace("`r`n", "`n")

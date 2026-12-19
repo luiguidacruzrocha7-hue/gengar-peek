@@ -1,9 +1,9 @@
-GENGAR PEEK v1.3.0 - LAUNCHER ROXO PARA STIVENLVDK v3.9
+GENGAR PEEK v1.4.0 - LAUNCHER ROXO PARA STIVENLVDK v3.9
 ============================================================
 
 O que e: o launcher do StivenLVDK com visual roxo personalizado (tema
-Gengar), mascote Haunter e musica de abertura com controles de volume e
-play/stop.
+Gengar), mascote Haunter, musica de abertura com controles de volume e
+play/stop e o cartao "FPS e sua tela" na aba Jogar.
 Faz tudo o que o launcher original faz: Jogar, Graficos Avancados, Saves,
 Correcoes, Orientacoes, Sobre, Restaurar padrao, deteccao de placa e avisos.
 A v1.2.0 trouxe melhorias inspiradas no launcher do larp-more-better v0.6.3.
@@ -28,6 +28,30 @@ ARQUIVOS DESTE ZIP
   bin\assets\gengar-peek-exe.cs   fonte do atalho nativo
   LEIA-GENGAR-PEEK.txt            este arquivo
   LICENSE.txt                     GPL-3.0
+
+NOVIDADES DA v1.4.0
+  - Cartao "FPS e sua tela" na aba Jogar: mostra a resolucao e os Hz reais
+    do monitor, o limite de FPS do jogo (picture|frame_rate do settings.ini;
+    se for "default", indica o padrao do jogo, ~60 FPS), a geracao ativa
+    (multiplicador x gerador, ou desligada) e o FPS efetivo (limite x
+    multiplicador). A conta usa 1x com geracao desligada, 2x no FSR 3 FG /
+    XeSS FG ou placa sem 3x+, 2x a 4x no DLSS FG nativo (driver recente em
+    RTX 50) e 2x a 6x no MFG/MVFG.
+  - Selo de diagnostico: APROVEITA A TELA quando o FPS efetivo bate com os
+    Hz; FPS DESPERDICADO (aviso ambar) quando passa da tela; SOBRA TELA
+    quando fica abaixo; SEM GERACAO quando a geracao esta desligada e o
+    limite ja acompanha a tela; TELA NAO LIDA se o monitor nao foi lido.
+  - Botao "Ajustar para minha tela": escolhe o limite (20/30/40/60 FPS) e o
+    multiplicador que o gerador e a placa aceitam para chegar o mais perto
+    possivel dos Hz sem passar (ex.: 180 Hz -> 60 x 3 = 180; 144 Hz ->
+    60 x 2 = 120; 165 Hz -> 40 x 4 = 160; 60 Hz -> geracao desligada com
+    limite 60). Aplica as escolhas, grava o frame_rate no settings.ini e
+    atualiza o cartao e a pagina de Graficos na hora.
+  - Launcher mais leve: o INI e o arquivo de graficos avancados ficam em
+    cache (invalidado quando o launcher grava), a consulta de paginacao e
+    reaproveitada e a deteccao de tela, verificacao do PC, saves, paginacao
+    e checagem de atualizacao rodam adiadas depois que a janela aparece.
+    A checagem de atualizacao agora consulta as releases do Gengar Peek.
 
 NOVIDADES DA v1.3.0
   - Controles de musica no trilho lateral, no quadro "Musica do launcher":

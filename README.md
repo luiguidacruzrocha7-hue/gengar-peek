@@ -3,10 +3,10 @@
 </p>
 
 <h1 align="center">Gengar Peek</h1>
-<p align="center">Launcher roxo personalizado para o pacote <b>StivenLVDK v3.9</b>, com mascote Haunter, música de abertura com controles de volume e play/stop e melhorias inspiradas no launcher do larp-more-better.</p>
+<p align="center">Launcher roxo personalizado para o pacote <b>StivenLVDK v3.9</b>, com mascote Haunter, música de abertura com controles de volume e play/stop, cartão <b>FPS e sua tela</b> (entende o limite do jogo, o multiplicador e os Hz do monitor) e melhorias inspiradas no launcher do larp-more-better.</p>
 
 <p align="center">
-  <a href="https://github.com/luiguidacruzrocha7-hue/gengar-peek/releases/latest"><img alt="Download" src="https://img.shields.io/badge/download-v1.3.0-A855F7?style=for-the-badge&logo=github"></a>
+  <a href="https://github.com/luiguidacruzrocha7-hue/gengar-peek/releases/latest"><img alt="Download" src="https://img.shields.io/badge/download-v1.4.0-A855F7?style=for-the-badge&logo=github"></a>
   <img alt="GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-D8B4FE?style=for-the-badge">
   <img alt="Windows" src="https://img.shields.io/badge/Windows-10%20%2F%2011-2E2342?style=for-the-badge&logo=windows">
 </p>
@@ -15,13 +15,13 @@
 
 ## Baixar
 
-- **Pacote pronto (overlay):** [Gengar-Peek-v1.3.0.zip](https://github.com/luiguidacruzrocha7-hue/gengar-peek/releases/latest) — é só extrair dentro da pasta do StivenLVDK.
+- **Pacote pronto (overlay):** [Gengar-Peek-v1.4.0.zip](https://github.com/luiguidacruzrocha7-hue/gengar-peek/releases/latest) — é só extrair dentro da pasta do StivenLVDK.
 - **Código-fonte:** botão **Code → Download ZIP** ou `git clone https://github.com/luiguidacruzrocha7-hue/gengar-peek.git`.
 
 ## Como instalar
 
 1. Tenha o **StivenLVDK v3.9** extraído em uma pasta. Se ainda não tem, baixe o pacote base em [github.com/Stiven0101/StivenLVDK/releases/latest](https://github.com/Stiven0101/StivenLVDK/releases/latest) e extraia tudo.
-2. Baixe `Gengar-Peek-v1.3.0.zip` na página de [Releases](https://github.com/luiguidacruzrocha7-hue/gengar-peek/releases/latest).
+2. Baixe `Gengar-Peek-v1.4.0.zip` na página de [Releases](https://github.com/luiguidacruzrocha7-hue/gengar-peek/releases/latest).
 3. Extraia o conteúdo do zip **dentro da pasta do StivenLVDK** (onde fica o `StivenLVDK Launcher.exe`), mandando substituir os arquivos quando perguntar. Os arquivos novos são:
    - `Gengar Peek.exe`
    - `bin\gengar-peek.ps1`
@@ -40,6 +40,7 @@ O `StivenLVDK Launcher.exe` original **não é alterado**: os dois launchers con
 Tudo o que o launcher original do StivenLVDK v3.9 faz, com outro visual:
 
 - **Jogar:** escolha entre **Ligada / Desligada** a geração de quadros, gerador (MFG Super Motion, DLSS FG nativo, FSR 3 FG, MVFG, XeSS FG, conforme a placa), preset do Super Motion (A/C), multiplicador (2x a 6x) e console (Series S/X).
+- **FPS e sua tela:** o launcher lê a taxa real do monitor e o limite de FPS do jogo (`picture|frame_rate` no `settings.ini`), combina com o multiplicador ativo e mostra o **FPS efetivo** (ex.: limite 60 FPS × 4x = 240 FPS numa tela de 180 Hz). Um selo avisa se a configuração **aproveita a tela**, **desperdiça FPS**, deixa **sobra de tela** ou está **sem geração**, e o botão **Ajustar para minha tela** escolhe sozinho o limite e o multiplicador que mais se aproximam dos Hz do monitor (ex.: 180 Hz → 60 × 3 = 180 FPS) e grava o `frame_rate` no `settings.ini`.
 - **Detecção automática de placa:** NVIDIA abre o VODKA; AMD abre o larp-amd; GTX série 16 usa o núcleo próprio. Avisos de Agendamento de GPU, RivaTuner e placa não suportada continuam iguais.
 - **Gráficos Avançados:** mais de 100 opções do `settings.ini` em abas por categoria (vídeo, upscale, desempenho, câmera, iluminação, sombras, ray tracing, texturas, detalhes, água, personagens), com gravação na hora.
 - **Saves:** resumo dos jogos salvos, abrir a pasta e importar save de outra instalação com backup automático do atual.
@@ -47,6 +48,17 @@ Tudo o que o launcher original do StivenLVDK v3.9 faz, com outro visual:
 - **Restaurar padrão** e **Abrir pasta** na barra inferior, e a checagem de nova versão do pacote base no GitHub.
 - **Pasta do jogo:** escolhida na primeira execução e trocável depois pelo botão **Trocar pasta**.
 - **Música de abertura com controles:** a faixa `bin\assets\genkar.mp3` começa a tocar assim que o menu abre, em loop, com o volume padrão em **10%**. No trilho lateral, o quadro **Música do launcher** tem os botões **Parar / Tocar** e **Vol 10%** (cicla 10% → 25% → 50% → 75% → 100% → Mudo). O volume escolhido fica salvo em `bin\launcher.json` e volta na próxima abertura. Fecha junto com a janela; sem o arquivo, o launcher abre em silêncio.
+
+### Novidades da v1.4.0 (FPS e sua tela + launcher mais leve)
+
+- **Cartão "FPS e sua tela" na aba Jogar:** mostra **Sua tela** (resolução e Hz reais lidos do monitor), **Limite do jogo** (o `frame_rate` do `settings.ini`; se estiver `default`, indica o padrão do jogo, ~60 FPS), **Geração** (multiplicador e gerador ativo, ou "desligada") e **FPS efetivo** (limite × multiplicador). As contas usadas: 1x quando a geração está desligada; 2x no FSR 3 FG / XeSS FG ou em placa sem suporte a 3x+; 2x a 4x no DLSS FG nativo (driver recente em RTX 50) e 2x a 6x no MFG/MVFG.
+- **Selo de diagnóstico:** **APROVEITA A TELA** quando o FPS efetivo bate com os Hz (diferença de até 3 FPS ou 3%); **FPS DESPERDIÇADO** quando passa da tela (aviso âmbar, com dica de baixar o multiplicador ou o limite); **SOBRA TELA** quando fica abaixo (dica para subir); **SEM GERAÇÃO** quando a geração está desligada e o limite já acompanha a tela; **TELA NÃO LIDA** se não foi possível detectar o monitor.
+- **Botão "Ajustar para minha tela":** testa limites de 20/30/40/60 FPS com os multiplicadores que o gerador e a placa aceitam e escolhe o maior FPS efetivo que não passa dos Hz do monitor (empate fica com o menor multiplicador e o maior limite). Aplica a geração ligada/desligada, o multiplicador, grava o `frame_rate` no `settings.ini` e atualiza o cartão e a página de Gráficos na hora. Exemplos: 180 Hz → 60 × 3; 144 Hz → 60 × 2; 165 Hz → 40 × 4; 60 Hz → geração desligada com limite 60.
+- **Otimização de verdade:** o `Read-IniValues` agora guarda o INI analisado em cache por data de modificação e tamanho (gravações do launcher invalidam só aquele arquivo), e as linhas de `bin\graficos-avancados.txt` são analisadas e agrupadas por categoria uma única vez; `Win32_PageFileUsage` também é consultado uma vez e reaproveitado entre a verificação do PC e a tela de paginação.
+- **Abertura mais leve:** a detecção de tela/Hz, a verificação do PC, os saves, a paginação e a checagem de atualização saem do caminho crítico e rodam adiadas depois que a janela aparece (o essencial pinta primeiro). A checagem de atualização agora consulta as releases do próprio Gengar Peek.
+- **Diagnóstico opcional:** com a variável `STIVENLARP_LAUNCHER_TIMING` apontando para um arquivo, o launcher grava marcos de tempo (`xaml`, `ui`, `first-paint`, `deferred-end` com contadores de leituras/hits de INI e linhas de gráficos construídas). Sem a variável, não custa nada. Nos testes locais o primeiro quadro caiu de ~1,7–2,0 s para ~1,35 s e a inicialização adiada terminou por volta de 1,9–2,0 s.
+
+![Cartão FPS e sua tela na aba Jogar](docs/screenshot-fps.png)
 
 ### Novidades da v1.3.0 (controles de música)
 
@@ -90,7 +102,7 @@ Tudo o que o launcher original do StivenLVDK v3.9 faz, com outro visual:
 
 ```
 Gengar Peek.exe                 atalho nativo que abre o launcher
-bin/gengar-peek.ps1             launcher WPF (tema roxo, mascote Haunter, música com parar/tocar e volume)
+bin/gengar-peek.ps1             launcher WPF (tema roxo, mascote Haunter, música com parar/tocar e volume, cartão FPS e sua tela)
 bin/assets/haunter-logo.png     arte do Haunter (512 px)
 bin/assets/haunter-icon.ico     ícone do executável (16 a 256 px)
 bin/assets/genkar.mp3           música de abertura (toca em loop, volume 10%)
@@ -98,6 +110,7 @@ bin/assets/gengar-peek-exe.cs   fonte do atalho nativo
 tools/build-gengar-peek.ps1     gerador do script e das artes a partir do launcher base
 tools/gengar-v12.pairs.txt      pares de texto que o gerador aplica para as melhorias da v1.2.0
 tools/gengar-v13.pairs.txt      pares de texto que o gerador aplica para os controles de música da v1.3.0
+tools/gengar-v14.pairs.txt      pares de texto que o gerador aplica para o cartão FPS, os caches e a inicialização adiada da v1.4.0
 docs/                           capturas de tela e arte
 LEIA-GENGAR-PEEK.txt            instruções curtas que vão no zip
 LICENSE.txt                     GPL-3.0
@@ -117,7 +130,7 @@ O script `bin\gengar-peek.ps1` é derivado de `bin\launcher.ps1` do StivenLVDK v
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\build-gengar-peek.ps1 -Root "C:\caminho\para\stiven"
 ```
 
-O script gera `bin\gengar-peek.ps1`, `bin\assets\haunter-logo.png` e `bin\assets\haunter-icon.ico` idênticos aos publicados aqui. O `bin\assets\genkar.mp3` não é gerado pela ferramenta: é um arquivo de áudio separado que acompanha o release (basta copiá-lo para `bin\assets\`). As melhorias da v1.2.0 e os controles de música da v1.3.0 são aplicados pelo mesmo gerador a partir de `tools\gengar-v12.pairs.txt` e `tools\gengar-v13.pairs.txt`, nesta ordem (o gerador falha se alguma âncora não bater exatamente uma vez).
+O script gera `bin\gengar-peek.ps1`, `bin\assets\haunter-logo.png` e `bin\assets\haunter-icon.ico` idênticos aos publicados aqui. O `bin\assets\genkar.mp3` não é gerado pela ferramenta: é um arquivo de áudio separado que acompanha o release (basta copiá-lo para `bin\assets\`). As melhorias da v1.2.0, os controles de música da v1.3.0 e o cartão FPS com as otimizações da v1.4.0 são aplicados pelo mesmo gerador a partir de `tools\gengar-v12.pairs.txt`, `tools\gengar-v13.pairs.txt` e `tools\gengar-v14.pairs.txt`, nesta ordem (o gerador falha se alguma âncora não bater exatamente uma vez).
 
 ## Créditos
 
