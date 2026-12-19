@@ -107,10 +107,12 @@ if (-not $t.Contains('$music = New-Object Windows.Media.Playback.MediaPlayer')) 
 # 9) v1.5: tema novo no estilo do launcher da Julia (barra superior com abas e status, titulos grandes,
 #    cartoes de borda fina, botoes em pilula, submenu lateral nos Graficos, rodape com status/atalhos e
 #    listras diagonais discretas), mantendo a paleta roxa e todos os recursos.
-#    Os pares ficam em tools\gengar-v12.pairs.txt, gengar-v13.pairs.txt, gengar-v14.pairs.txt
-#    e gengar-v15.pairs.txt (ancoras exatas na ordem).
+# 10) v1.6: botao "Atualizar" no rodape que procura a release nova no GitHub, baixa o zip, aplica os
+#    arquivos e reabre o launcher (com mensagens de status e modo de teste por variavel de ambiente).
+#    Os pares ficam em tools\gengar-v12.pairs.txt, gengar-v13.pairs.txt, gengar-v14.pairs.txt,
+#    gengar-v15.pairs.txt e gengar-v16.pairs.txt (ancoras exatas na ordem).
 $t = $t.Replace("`r`n", "`n")
-foreach ($pairsName in @('gengar-v12.pairs.txt', 'gengar-v13.pairs.txt', 'gengar-v14.pairs.txt', 'gengar-v15.pairs.txt')) {
+foreach ($pairsName in @('gengar-v12.pairs.txt', 'gengar-v13.pairs.txt', 'gengar-v14.pairs.txt', 'gengar-v15.pairs.txt', 'gengar-v16.pairs.txt')) {
     $pairsFile = Join-Path $PSScriptRoot $pairsName
     if (-not (Test-Path -LiteralPath $pairsFile)) { throw "missing $pairsFile" }
     $rawPairs = [IO.File]::ReadAllText($pairsFile, [Text.Encoding]::UTF8).Replace("`r`n", "`n")

@@ -3,10 +3,10 @@
 </p>
 
 <h1 align="center">Gengar Peek</h1>
-<p align="center">Launcher roxo personalizado para o pacote <b>StivenLVDK v3.9</b>, com visual inspirado no launcher da Julia (barra superior com abas, cartões de borda fina, botões em pílula, submenu lateral nos Gráficos e rodapé de status, tudo na mesma paleta roxa), mascote Haunter, música de abertura com controles de volume e play/stop, cartão <b>FPS e sua tela</b> (entende o limite do jogo, o multiplicador e os Hz do monitor) e melhorias inspiradas no launcher do larp-more-better.</p>
+<p align="center">Launcher roxo personalizado para o pacote <b>StivenLVDK v3.9</b>, com visual inspirado no launcher da Julia (barra superior com abas, cartões de borda fina, botões em pílula, submenu lateral nos Gráficos e rodapé de status, tudo na mesma paleta roxa), mascote Haunter, música de abertura com controles de volume e play/stop, cartão <b>FPS e sua tela</b> (entende o limite do jogo, o multiplicador e os Hz do monitor), botão <b>Atualizar</b> que baixa e aplica a versão nova sozinho e melhorias inspiradas no launcher do larp-more-better.</p>
 
 <p align="center">
-  <a href="https://github.com/luiguidacruzrocha7-hue/gengar-peek/releases/latest"><img alt="Download" src="https://img.shields.io/badge/download-v1.5.0-A855F7?style=for-the-badge&logo=github"></a>
+  <a href="https://github.com/luiguidacruzrocha7-hue/gengar-peek/releases/latest"><img alt="Download" src="https://img.shields.io/badge/download-v1.6.0-A855F7?style=for-the-badge&logo=github"></a>
   <img alt="GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-D8B4FE?style=for-the-badge">
   <img alt="Windows" src="https://img.shields.io/badge/Windows-10%20%2F%2011-2E2342?style=for-the-badge&logo=windows">
 </p>
@@ -15,13 +15,13 @@
 
 ## Baixar
 
-- **Pacote pronto (overlay):** [Gengar-Peek-v1.5.0.zip](https://github.com/luiguidacruzrocha7-hue/gengar-peek/releases/latest) — é só extrair dentro da pasta do StivenLVDK.
+- **Pacote pronto (overlay):** [Gengar-Peek-v1.6.0.zip](https://github.com/luiguidacruzrocha7-hue/gengar-peek/releases/latest) — é só extrair dentro da pasta do StivenLVDK.
 - **Código-fonte:** botão **Code → Download ZIP** ou `git clone https://github.com/luiguidacruzrocha7-hue/gengar-peek.git`.
 
 ## Como instalar
 
 1. Tenha o **StivenLVDK v3.9** extraído em uma pasta. Se ainda não tem, baixe o pacote base em [github.com/Stiven0101/StivenLVDK/releases/latest](https://github.com/Stiven0101/StivenLVDK/releases/latest) e extraia tudo.
-2. Baixe `Gengar-Peek-v1.5.0.zip` na página de [Releases](https://github.com/luiguidacruzrocha7-hue/gengar-peek/releases/latest).
+2. Baixe `Gengar-Peek-v1.6.0.zip` na página de [Releases](https://github.com/luiguidacruzrocha7-hue/gengar-peek/releases/latest).
 3. Extraia o conteúdo do zip **dentro da pasta do StivenLVDK** (onde fica o `StivenLVDK Launcher.exe`), mandando substituir os arquivos quando perguntar. Os arquivos novos são:
    - `Gengar Peek.exe`
    - `bin\gengar-peek.ps1`
@@ -39,6 +39,7 @@ O `StivenLVDK Launcher.exe` original **não é alterado**: os dois launchers con
 
 Tudo o que o launcher original do StivenLVDK v3.9 faz, com outro visual:
 
+- **Atualizar dentro do próprio launcher (v1.6.0):** botão **↻ Atualizar** na faixa de status do rodapé. Ao clicar, ele consulta as releases do GitHub; se houver versão nova, baixa o `Gengar-Peek-vX.Y.Z.zip`, extrai, aplica os arquivos na pasta do launcher e reabre o Gengar Peek já atualizado. Se já estiver na versão mais recente, avisa na barra de status; sem internet, avisa que não deu para verificar. Quando a checagem automática encontra uma versão nova, o botão muda para **↻ Atualizar para vX.Y.Z** (e o aviso no topo da aba Jogar continua abrindo a página de Releases no navegador).
 - **Visual v1.5.0 (inspirado no launcher da Julia):** barra superior com a marca à esquerda, abas no centro (a ativa ganha sublinhado roxo) e chip de status + minimizar/fechar à direita; títulos grandes com sobrancelha em roxo; cartões de borda fina arredondada; botões em pílula (primário preenchido de roxo e secundário contornado); marca-d'água discreta de listras diagonais no canto inferior direito; submenu lateral em pílulas nos Gráficos Avançados; e rodapé em duas faixas (ações com status + `JOGAR` e faixa fina com versão, Discord, música e atalhos). Mesma paleta roxa e todos os recursos abaixo preservados.
 - **Jogar:** escolha entre **Ligada / Desligada** a geração de quadros, gerador (MFG Super Motion, DLSS FG nativo, FSR 3 FG, MVFG, XeSS FG, conforme a placa), preset do Super Motion (A/C), multiplicador (2x a 6x) e console (Series S/X).
 - **FPS e sua tela:** o launcher lê a taxa real do monitor e o limite de FPS do jogo (`picture|frame_rate` no `settings.ini`), combina com o multiplicador ativo e mostra o **FPS efetivo** (ex.: limite 60 FPS × 4x = 240 FPS numa tela de 180 Hz). Um selo avisa se a configuração **aproveita a tela**, **desperdiça FPS**, deixa **sobra de tela** ou está **sem geração**, e o botão **Ajustar para minha tela** escolhe sozinho o limite e o multiplicador que mais se aproximam dos Hz do monitor (ex.: 180 Hz → 60 × 3 = 180 FPS) e grava o `frame_rate` no `settings.ini`.
@@ -49,6 +50,14 @@ Tudo o que o launcher original do StivenLVDK v3.9 faz, com outro visual:
 - **Restaurar padrão** e **Abrir pasta** na barra inferior, e a checagem de nova versão do pacote base no GitHub.
 - **Pasta do jogo:** escolhida na primeira execução e trocável depois pelo botão **Trocar pasta**.
 - **Música de abertura com controles:** a faixa `bin\assets\genkar.mp3` começa a tocar assim que o menu abre, em loop, com o volume padrão em **10%**. Na faixa de status do rodapé ficam os botões **Parar / Tocar** e **Vol 10%** (cicla 10% → 25% → 50% → 75% → 100% → Mudo). O volume escolhido fica salvo em `bin\launcher.json` e volta na próxima abertura. Fecha junto com a janela; sem o arquivo, o launcher abre em silêncio.
+
+### Novidades da v1.6.0 (botão Atualizar)
+
+- **Botão ↻ Atualizar no rodapé:** fica na faixa de status, ao lado da versão. Um clique procura a release mais recente no GitHub; se houver uma nova, baixa o zip oficial, aplica os arquivos (script, artes, textos e o atalho `.exe` quando não está em uso) e reabre o Gengar Peek já na versão nova. Se já estiver atualizado, a barra de status mostra "já está na versão mais recente"; sem internet, avisa que não deu para verificar.
+- **Integrado à checagem automática:** quando a verificação de abertura encontra uma versão nova, o aviso no topo da aba Jogar aparece e o botão do rodapé vira **↻ Atualizar para vX.Y.Z** — aí é só clicar para baixar e instalar. Clicar no aviso continua abrindo a página de Releases no navegador.
+- **Estados visíveis:** o botão mostra `Verificando…`, `Baixando vX.Y.Z…` e fica desabilitado enquanto trabalha, para não disparar duas atualizações; ao terminar, mostra "Atualizado para vX.Y.Z. Abrindo o Gengar Peek novo..." e reinicia. Se o download falhar, volta ao normal com a mensagem de erro na barra de status.
+- **Teste sem risco:** as variáveis `STIVENLARP_LAUNCHER_FAKE_LATEST`, `STIVENLARP_LAUNCHER_FAKE_UPDATE_ZIP` e `STIVENLARP_LAUNCHER_FAKE_UPDATE_ROOT` permitem simular versão nova, zip local e pasta de destino sem baixar nada nem reiniciar o launcher.
+- **Nada de comportamento removido:** os 96 controles nomeados (os 93 anteriores + `BtnUpdate`, `UpdateIcon` e `UpdateText`) foram conferidos em tempo de execução, sem nenhum faltando, e o primeiro quadro ficou em ~1,44–1,47 s nos testes locais.
 
 ### Novidades da v1.5.0 (novo tema visual, mesmas cores e otimizações)
 
@@ -122,6 +131,7 @@ tools/gengar-v12.pairs.txt      pares de texto que o gerador aplica para as melh
 tools/gengar-v13.pairs.txt      pares de texto que o gerador aplica para os controles de música da v1.3.0
 tools/gengar-v14.pairs.txt      pares de texto que o gerador aplica para o cartão FPS, os caches e a inicialização adiada da v1.4.0
 tools/gengar-v15.pairs.txt      pares de texto que o gerador aplica para o tema visual da v1.5.0 (XAML novo, versão e recolher o menu lateral na busca)
+tools/gengar-v16.pairs.txt      pares de texto que o gerador aplica para o botão Atualizar da v1.6.0 (XAML do rodapé, lógica de atualização e versão)
 docs/                           capturas de tela e arte
 LEIA-GENGAR-PEEK.txt            instruções curtas que vão no zip
 LICENSE.txt                     GPL-3.0
@@ -141,7 +151,7 @@ O script `bin\gengar-peek.ps1` é derivado de `bin\launcher.ps1` do StivenLVDK v
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\build-gengar-peek.ps1 -Root "C:\caminho\para\stiven"
 ```
 
-O script gera `bin\gengar-peek.ps1`, `bin\assets\haunter-logo.png` e `bin\assets\haunter-icon.ico` idênticos aos publicados aqui. O `bin\assets\genkar.mp3` não é gerado pela ferramenta: é um arquivo de áudio separado que acompanha o release (basta copiá-lo para `bin\assets\`). As melhorias da v1.2.0, os controles de música da v1.3.0, o cartão FPS com as otimizações da v1.4.0 e o tema visual da v1.5.0 são aplicados pelo mesmo gerador a partir de `tools\gengar-v12.pairs.txt`, `tools\gengar-v13.pairs.txt`, `tools\gengar-v14.pairs.txt` e `tools\gengar-v15.pairs.txt`, nesta ordem (o gerador falha se alguma âncora não bater exatamente uma vez).
+O script gera `bin\gengar-peek.ps1`, `bin\assets\haunter-logo.png` e `bin\assets\haunter-icon.ico` idênticos aos publicados aqui. O `bin\assets\genkar.mp3` não é gerado pela ferramenta: é um arquivo de áudio separado que acompanha o release (basta copiá-lo para `bin\assets\`). As melhorias da v1.2.0, os controles de música da v1.3.0, o cartão FPS com as otimizações da v1.4.0, o tema visual da v1.5.0 e o botão Atualizar da v1.6.0 são aplicados pelo mesmo gerador a partir de `tools\gengar-v12.pairs.txt`, `tools\gengar-v13.pairs.txt`, `tools\gengar-v14.pairs.txt`, `tools\gengar-v15.pairs.txt` e `tools\gengar-v16.pairs.txt`, nesta ordem (o gerador falha se alguma âncora não bater exatamente uma vez).
 
 ## Créditos
 

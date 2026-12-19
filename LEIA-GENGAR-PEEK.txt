@@ -1,12 +1,13 @@
-GENGAR PEEK v1.5.0 - LAUNCHER ROXO PARA STIVENLVDK v3.9
+GENGAR PEEK v1.6.0 - LAUNCHER ROXO PARA STIVENLVDK v3.9
 ============================================================
 
 O que e: o launcher do StivenLVDK com visual roxo personalizado,
 redesenhado no estilo do launcher da Julia (barra superior com abas,
 titulos grandes, cartoes de borda fina, botoes em pilula, submenu lateral
 nos Graficos e rodape de status), mantendo a mesma paleta roxa. Traz o
-mascote Haunter, musica de abertura com controles de volume e play/stop e
-o cartao "FPS e sua tela" na aba Jogar.
+mascote Haunter, musica de abertura com controles de volume e play/stop, o
+cartao "FPS e sua tela" na aba Jogar e o botao "Atualizar" no rodape, que
+baixa e instala a versao nova do Gengar Peek sozinho.
 Faz tudo o que o launcher original faz: Jogar, Graficos Avancados, Saves,
 Correcoes, Orientacoes, Sobre, Restaurar padrao, deteccao de placa e avisos.
 A v1.2.0 trouxe melhorias inspiradas no launcher do larp-more-better v0.6.3.
@@ -31,6 +32,23 @@ ARQUIVOS DESTE ZIP
   bin\assets\gengar-peek-exe.cs   fonte do atalho nativo
   LEIA-GENGAR-PEEK.txt            este arquivo
   LICENSE.txt                     GPL-3.0
+
+NOVIDADES DA v1.6.0
+  - Botao "Atualizar" (icone de seta circular) na faixa de status do
+    rodape, ao lado da versao. Ao clicar, ele procura a release mais
+    recente no GitHub; se houver uma nova, baixa o zip oficial, extrai e
+    aplica os arquivos na pasta do launcher (script, artes, textos e o
+    atalho .exe quando nao esta em uso) e reabre o Gengar Peek novo.
+  - Se ja estiver na versao mais recente, a barra de status avisa; sem
+    internet, avisa que nao foi possivel verificar. Enquanto trabalha, o
+    botao mostra "Verificando..." / "Baixando vX.Y.Z..." e fica
+    desabilitado, evitando duas atualizacoes ao mesmo tempo.
+  - Quando a checagem automatica de abertura encontra uma versao nova, o
+    botao muda para "Atualizar para vX.Y.Z" (e o aviso no topo da aba
+    Jogar continua abrindo a pagina de Releases no navegador).
+  - Precisa de internet apenas para procurar/baixar a atualizacao; o
+    resto do launcher funciona offline. As pastas de saves e o
+    settings.ini do jogo nao sao tocados pela atualizacao.
 
 NOVIDADES DA v1.5.0
   - Tema visual novo no estilo do launcher da Julia, com as mesmas cores:

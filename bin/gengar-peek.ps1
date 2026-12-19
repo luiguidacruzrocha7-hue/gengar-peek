@@ -24,7 +24,7 @@ $settingsIni = Join-Path $here 'data\7952987A\settings.ini'
 $sm86Ini     = Join-Path $bin 'sm86\dlssg_sm86.ini'
 $stateFile   = Join-Path $bin 'launcher.json'
 $appVersion  = '3.9'   # versao do pacote StivenLVDK que este launcher acompanha
-$gengarVersion = '1.5.0'   # versao do Gengar Peek (tag do GitHub)
+$gengarVersion = '1.6.0'   # versao do Gengar Peek (tag do GitHub)
 $releasesUrl = 'https://github.com/luiguidacruzrocha7-hue/gengar-peek/releases/latest'
 $discordUrl = 'https://discord.gg/ABzZbmVeUZ'   # ETAPA 98: convite que nao expira
 # v1.4: medida de inicializacao (so grava quando STIVENLARP_LAUNCHER_TIMING aponta um arquivo)
@@ -1004,6 +1004,12 @@ if (Test-Path $stateFile) {
             <TextBlock FontSize="10.5" Foreground="#D8B4FE" FontWeight="Bold" Text="Gengar Peek"/>
             <TextBlock x:Name="VerRun" FontSize="10.5" Foreground="#D8B4FE" FontWeight="SemiBold" Text=""/>
             <TextBlock FontSize="10.5" Foreground="#8D82A8" Text="  ·  Projeto de fã da comunidade, sem ligação com a Rockstar Games."/>
+             <Button x:Name="BtnUpdate" Style="{StaticResource Btn}" Padding="8,2" Margin="12,0,0,0" VerticalAlignment="Center" ToolTip="Procurar e instalar uma atualização do Gengar Peek">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock x:Name="UpdateIcon" Text="&#x21BB;" FontSize="11" Foreground="#D8B4FE" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                <TextBlock x:Name="UpdateText" Text="Atualizar" FontSize="10.5" FontWeight="SemiBold" Foreground="#D8B4FE"/>
+              </StackPanel>
+            </Button>
           </StackPanel>
           <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,18,0">
             <Button x:Name="BtnServer" Style="{StaticResource Btn}" Padding="9,3" Margin="0,0,14,0" ToolTip="Servidor no Discord: ajuda, novidades e comunidade"><StackPanel Orientation="Horizontal"><Ellipse Width="6" Height="6" Fill="#A855F7" VerticalAlignment="Center" Margin="0,0,6,0"/><TextBlock Text="Servidor no Discord" FontSize="10.5" FontWeight="SemiBold" Foreground="#D8B4FE"/></StackPanel></Button>
@@ -2158,15 +2164,152 @@ $win.FindName('BtnSaveOpen').Add_Click({
 })
 $win.FindName('BtnSaveImport').Add_Click({ Import-Save })
 
-# --- versao e aviso de versao nova (ETAPA 28; v1.4: olha as releases do proprio Gengar Peek) ---
+# --- versao e aviso de versao nova (ETAPA 28; v1.4: olha as releases do proprio Gengar Peek; v1.6: botao Atualizar) ---
 $win.FindName('VerRun').Text = " v$gengarVersion"
 function Test-Newer([string]$tag) { try { [version]($tag.Trim().TrimStart('v', 'V')) -gt [version]$gengarVersion } catch { $false } }
+function Set-UpdateButton([string]$text, [string]$icon, [bool]$enabled) {
+    $btn = $win.FindName('BtnUpdate'); if (-not $btn) { return }
+    $tb = $win.FindName('UpdateText'); $ib = $win.FindName('UpdateIcon')
+    if ($tb) { $tb.Text = $text }
+    if ($ib) { $ib.Text = $icon }
+    $btn.IsEnabled = $enabled
+}
 function Show-Update([string]$tag) {
+    $script:updateTag = $tag
     $ui.UpdateBox.Tag = "Nova versão $tag disponível!"
-
     $ui.UpdateBox.Visibility = 'Visible'
+    Set-UpdateButton "Atualizar para $tag" ([string][char]0x21BB) $true
+}
+function Get-UpdateZipUrl([string]$tag) {
+    "https://github.com/luiguidacruzrocha7-hue/gengar-peek/releases/download/$tag/Gengar-Peek-$tag.zip"
+}
+function Start-UpdateTask([string]$mode, [string]$tag, [bool]$auto) {
+    if ($script:updTask) { return }
+    $script:updTask = $true; $script:updMode = $mode; $script:updTag = $tag; $script:updAuto = $auto
+    if ($mode -eq 'check') {
+        if (-not $auto) {
+            Set-UpdateButton 'Verificando...' ([string][char]0x2026) $false
+            $ui.Status.Text = 'Procurando atualizações do Gengar Peek...'
+        }
+        $script:updPs = [powershell]::Create().AddScript({
+            param($fake)
+            if ($fake) { return $fake }   # so para teste
+            try {
+                [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+                (Invoke-RestMethod 'https://api.github.com/repos/luiguidacruzrocha7-hue/gengar-peek/releases/latest' `
+                    -Headers @{ 'User-Agent' = 'Gengar-Peek-Launcher' } -TimeoutSec 8).tag_name
+            } catch { $null }
+        }).AddArgument($env:STIVENLARP_LAUNCHER_FAKE_LATEST)
+    } else {
+        Set-UpdateButton "Baixando $tag..." ([string][char]0x21E9) $false
+        $ui.Status.Text = "Baixando a atualização $tag do Gengar Peek..."
+        $script:updPs = [powershell]::Create().AddScript({
+            param($zipUrl, $tag, $fakeZip, $tempRoot)
+            try {
+                $ProgressPreference = 'SilentlyContinue'
+                $dir = Join-Path $tempRoot "Gengar-Peek-update-$tag"
+                $zip = "$dir.zip"
+                if (Test-Path -LiteralPath $dir) { Remove-Item -LiteralPath $dir -Recurse -Force -ErrorAction SilentlyContinue }
+                if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip -Force -ErrorAction SilentlyContinue }
+                if ($fakeZip) { Copy-Item -LiteralPath $fakeZip -Destination $zip -Force -ErrorAction Stop }   # so para teste
+                else {
+                    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+                    Invoke-WebRequest -Uri $zipUrl -OutFile $zip -UseBasicParsing -TimeoutSec 120
+                }
+                Add-Type -AssemblyName System.IO.Compression.FileSystem
+                [IO.Compression.ZipFile]::ExtractToDirectory($zip, $dir)
+                return $dir
+            } catch { return $null }
+        }).AddArgument((Get-UpdateZipUrl $tag)).AddArgument($tag).AddArgument($env:STIVENLARP_LAUNCHER_FAKE_UPDATE_ZIP).AddArgument([IO.Path]::GetTempPath())
+    }
+    $script:updAsync = $script:updPs.BeginInvoke()
+    if (-not $script:updTimer) {
+        $script:updTimer = New-Object Windows.Threading.DispatcherTimer
+        $script:updTimer.Interval = [TimeSpan]::FromMilliseconds(200)
+        $script:updTimer.Add_Tick({ Step-UpdateTask })
+    }
+    $script:updTimer.Start()
+}
+function Copy-UpdateFiles([string]$srcDir) {
+    $root = if ($env:STIVENLARP_LAUNCHER_FAKE_UPDATE_ROOT) { $env:STIVENLARP_LAUNCHER_FAKE_UPDATE_ROOT } else { $here }   # FAKE so para teste
+    $relList = @('bin\gengar-peek.ps1', 'bin\assets\haunter-logo.png', 'bin\assets\haunter-icon.ico', 'bin\assets\gengar-peek-exe.cs', 'bin\assets\genkar.mp3', 'LEIA-GENGAR-PEEK.txt', 'LICENSE.txt', 'Gengar Peek.exe')
+    if (-not (Test-Path -LiteralPath (Join-Path $srcDir 'bin\gengar-peek.ps1'))) { return $null }
+    $copied = 0; $skipped = @(); $scriptOk = $false
+    foreach ($rel in $relList) {
+        $src = Join-Path $srcDir $rel
+        if (-not (Test-Path -LiteralPath $src)) { continue }
+        $dst = Join-Path $root $rel
+        $dd = Split-Path -Parent $dst
+        if (-not (Test-Path -LiteralPath $dd)) { New-Item -ItemType Directory -Force -Path $dd | Out-Null }
+        try {
+            Copy-Item -LiteralPath $src -Destination $dst -Force -ErrorAction Stop
+            $copied++
+            if ($rel -eq 'bin\gengar-peek.ps1') { $scriptOk = $true }
+        } catch { $skipped += $rel }
+    }
+    if (-not $scriptOk) { return $null }
+    [pscustomobject]@{ Copied = $copied; Skipped = @($skipped) }
+}
+function Step-UpdateTask {
+    if (-not $script:updAsync -or -not $script:updAsync.IsCompleted) { return }
+    $script:updTimer.Stop()
+    $mode = $script:updMode; $tag = $script:updTag; $auto = $script:updAuto
+    $result = $null
+    try { $result = @($script:updPs.EndInvoke($script:updAsync))[0] } catch { $result = $null }
+    try { $script:updPs.Dispose() } catch {}
+    $script:updPs = $null; $script:updAsync = $null; $script:updTask = $false
+    if ($mode -eq 'check') {
+        if ($result -and (Test-Newer ([string]$result))) {
+            Show-Update (([string]$result).Trim())
+            if ($auto) { return }
+            Start-UpdateTask 'install' $script:updateTag $false
+            return
+        }
+        Set-UpdateButton 'Atualizar' ([string][char]0x21BB) $true
+        if (-not $auto) {
+            if ($result) { $ui.Status.Text = "Gengar Peek v$gengarVersion já está na versão mais recente." }
+            else { $ui.Status.Text = 'Não foi possível verificar atualizações agora (sem internet?).' }
+        }
+        return
+    }
+    if (-not $result) {
+        Set-UpdateButton "Atualizar para $tag" ([string][char]0x21BB) $true
+        $ui.Status.Text = "Não deu para baixar a atualização $tag agora. Tente de novo ou abra a página de Releases."
+        return
+    }
+    $done = Copy-UpdateFiles ([string]$result)
+    try {
+        $zipF = "$($result).zip"
+        if (Test-Path -LiteralPath $zipF) { Remove-Item -LiteralPath $zipF -Force -ErrorAction SilentlyContinue }
+        if (Test-Path -LiteralPath $result) { Remove-Item -LiteralPath $result -Recurse -Force -ErrorAction SilentlyContinue }
+    } catch {}
+    if (-not $done) {
+        Set-UpdateButton "Atualizar para $tag" ([string][char]0x21BB) $true
+        $ui.Status.Text = "A atualização $tag baixou, mas não deu para aplicar os arquivos. Baixe o zip na página de Releases."
+        return
+    }
+    if ($env:STIVENLARP_LAUNCHER_FAKE_UPDATE_ROOT) {   # so para teste: nao reinicia
+        Set-UpdateButton 'Atualizar' ([string][char]0x21BB) $true
+        $ui.Status.Text = "Atualização $tag aplicada (teste). Arquivos: $($done.Copied)."
+        return
+    }
+    $ui.Status.Text = "Atualizado para $tag. Abrindo o Gengar Peek novo..."
+    try {
+        $exe = Join-Path $here 'Gengar Peek.exe'
+        if (Test-Path -LiteralPath $exe) { Start-Process -FilePath $exe -WorkingDirectory $here }
+        else { Start-Process powershell -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$bin\gengar-peek.ps1`"") -WorkingDirectory $here }
+        $win.Close()
+    } catch {
+        $ui.Status.Text = "Atualizado para $tag, mas não deu para reabrir sozinho: abra o Gengar Peek de novo."
+        Set-UpdateButton 'Atualizar' ([string][char]0x21BB) $true
+    }
 }
 $ui.UpdateBox.Add_Click({ Start-Process $releasesUrl })
+$win.FindName('BtnUpdate').Add_Click({
+    if ($script:updTask) { return }
+    if ($script:updateTag -and (Test-Newer $script:updateTag)) { Start-UpdateTask 'install' $script:updateTag $false }
+    else { Start-UpdateTask 'check' '' $false }
+})
 function Start-UpdateCheck {
     if ($env:STIVENLARP_LAUNCHER_FAKE_LATEST) {
         # so para teste: finge que esta e a ultima versao no GitHub
@@ -2175,23 +2318,7 @@ function Start-UpdateCheck {
     }
     if ($env:STIVENLARP_LAUNCHER_SNAPSHOT) { return }
     # pergunta ao GitHub a ultima Release sem travar a janela; sem internet, nao mostra nada
-    $script:updPs = [powershell]::Create().AddScript({
-        try {
-            [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-            (Invoke-RestMethod 'https://api.github.com/repos/luiguidacruzrocha7-hue/gengar-peek/releases/latest' `
-                -Headers @{ 'User-Agent' = 'Gengar-Peek-Launcher' } -TimeoutSec 8).tag_name
-        } catch { $null }
-    })
-    $script:updAsync = $script:updPs.BeginInvoke()
-    $script:updTimer = New-Object Windows.Threading.DispatcherTimer
-    $script:updTimer.Interval = [TimeSpan]::FromMilliseconds(400)
-    $script:updTimer.Add_Tick({
-        if (-not $script:updAsync.IsCompleted) { return }
-        $script:updTimer.Stop()
-        try { $tag = @($script:updPs.EndInvoke($script:updAsync))[0]; if ($tag -and (Test-Newer "$tag")) { Show-Update "$tag" } } catch {}
-        $script:updPs.Dispose()
-    })
-    $script:updTimer.Start()
+    Start-UpdateTask 'check' '' $true
 }
 
 
